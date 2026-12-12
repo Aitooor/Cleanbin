@@ -1,6 +1,6 @@
 services:
   web:
-    image: aitooor/cleanbin:latest
+    image: ${CLEANBIN_IMAGE:-cleanbin:local}
     build: .
     restart: unless-stopped
     ports:
@@ -8,12 +8,19 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - TRUST_PROXY=1
-      - ADMIN_EMAIL=${ADMIN_EMAIL}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
-      - AUTH_SECRET=${AUTH_SECRET}
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      - APP_URL=${APP_URL:-}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      - AUTH_SECRET=${AUTH_SECRET:?Set AUTH_SECRET in .env}
       - DATABASE__SAVE_TYPE=SQLite
       - DATA_DIR=/app/data
       - DATABASE__SQLITE_DB_PATH=/app/data/pastes.db
     volumes:
-      - ./data:/app/data
+      - ${CLEANBIN_DATA:-./data}:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s

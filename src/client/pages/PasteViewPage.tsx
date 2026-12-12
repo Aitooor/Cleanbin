@@ -1115,6 +1115,13 @@ export default function PasteViewPage() {
           </pre>
         </div>
       )}
+      <footer style={{ flexShrink: 0, textAlign: 'center', color: '#aaa', fontSize: 12, padding: '6px 0' }}>
+        <a style={{ color: 'inherit' }} href={import.meta.env.BASE_URL + 'about.html'}>Cleanbin</a>
+        {' · '}
+        <button type="button" onClick={() => navigate('/')} style={{ border: 0, background: 'none', color: '#92ebc3', cursor: 'pointer', font: 'inherit', padding: 0 }}>
+          Create a temporary paste
+        </button>
+      </footer>
     </div>
   );
 }
