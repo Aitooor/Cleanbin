@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleanbin · Self-hosted pastebin for code and logs</title>
+<meta name="description" content="Share temporary snippets from a browser or terminal. Choose an expiration time, enable browser encryption or run Cleanbin on your own server.">
+<meta property="og:title" content="Cleanbin · Share a snippet on your own terms">
+<meta property="og:description" content="A self-hosted pastebin with optional browser encryption, one-read links and terminal uploads.">
+<meta property="og:type" content="website">
+<link rel="icon" href="./favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141719;color:#f5f6ef;font:17px/1.55 system-ui,sans-serif}
+main{width:min(1100px,90%);margin:auto}nav,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid #383d40}
+nav strong{font: bold 24px monospace}a{color:inherit;text-underline-offset:5px}section{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:5%;padding:7vh 0}
+h1{font-size:clamp(42px,5vw,70px);letter-spacing:-.055em;line-height:1.04;margin:16px 0}p{color:#bdc5c6;max-width:48ch}b,em,small{color:#92ebc3;font-style:normal}small{font:14px monospace}
+.btn{display:inline-block;background:#92ebc3;color:#13241e;padding:12px 20px;border-radius:7px;text-decoration:none;font-weight:bold;margin:12px 18px 0 0}
+aside{background:#202528;border:1px solid #394143;border-radius:14px;padding:26px;min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.8 monospace}aside p,footer{font-size:14px}footer{border-top:1px solid #383d40;border-bottom:0;gap:12px;flex-wrap:wrap}
+@media(max-width:780px){section{display:block}aside{margin-top:32px}nav{padding:16px 0}}
+</style></head><body><main>
+<nav><strong><b>&gt;_</b> Cleanbin</strong><a href="https://github.com/Aitooor/Cleanbin">GitHub ↗</a></nav>
+<section><div><small>SELF-HOSTED PASTEBIN / MIT</small>
+<h1>Share the snippet.<br><em>Skip the account.</em></h1>
+<p>Send code or a log excerpt with a link that expires. For a one-time handoff, choose one read. For sensitive text, enable encryption in the editor before saving.</p>
+<a class="btn" href="./">Open editor</a><a href="https://github.com/Aitooor/Cleanbin#docker-quick-start">Self-host Cleanbin</a></div>
+<aside><small>TERMINAL / PUBLIC PASTE</small>
+<pre><b>$</b> printf 'Hello, team!' | curl -fsS \
+  -H 'X-TTL: 1h' \
+  --data-binary @- \
+  https://paste.example.org/raw</pre>
+<p>Replace the example host with your running instance. The response is a link you can share. This command sends plain text to the server.</p></aside></section>
+<footer><span>SQLite · PostgreSQL · MariaDB · MySQL</span><a href="https://github.com/Aitooor/Cleanbin/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</main></body></html>
