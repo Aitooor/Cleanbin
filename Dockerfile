@@ -11,6 +11,8 @@ ENV NODE_ENV=production
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim AS runner
+LABEL org.opencontainers.image.source="https://github.com/Aitooor/Cleanbin" \
+      org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
 ENV NODE_ENV=production

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.0 — 2026-12-12
 
 - Added a standalone project overview at /about.html, static social preview text and a shortcut from the viewer to a new paste.
 - Added Linux deployment, recovery, comparison and contribution guides.
