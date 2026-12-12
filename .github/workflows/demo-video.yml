@@ -1,0 +1,38 @@
+name: Demo video
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/demo-video.yml'
+      - 'scripts/record-demo.mjs'
+      - 'public/about.html'
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && VITE_DEMO_MODE=1 VITE_BASE_PATH=/ npm run build:demo
+      - name: Record browser walkthrough
+        run: |
+          npm install --prefix "$RUNNER_TEMP/film" playwright@1.56.1
+          "$RUNNER_TEMP/film/node_modules/.bin/playwright" install chromium
+          cp scripts/record-demo.mjs "$RUNNER_TEMP/film/"
+          python3 -m http.server 4180 --bind 127.0.0.1 --directory dist/demo &
+          node "$RUNNER_TEMP/film/record-demo.mjs"
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffmpeg -loglevel error -i captures/*.webm -vf "tpad=stop_mode=clone:stop_duration=20,fps=25" -t 20 -c:v libx264 -pix_fmt yuv420p -movflags +faststart Cleanbin.mp4
+          ffprobe -v error -show_entries format=duration Cleanbin.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cleanbin-demo
+          path: Cleanbin.mp4
+          if-no-files-found: error
+          retention-days: 30

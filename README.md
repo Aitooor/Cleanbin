@@ -4,7 +4,9 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Try_in_Browser-2ea043?style=flat)](https://aitooor.github.io/Cleanbin/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Minimalist, self-hosted pastebin built with **Hono + Vite + React 19 + SQL** (`SQLite`, `MariaDB/MySQL`, or `PostgreSQL`).
+**Share code or logs without asking your team to sign up.** Cleanbin is a self-hosted pastebin with optional browser encryption, one-read links and a terminal upload API. Run it with SQLite, MariaDB/MySQL or PostgreSQL.
+
+[Docker quick start](#docker-quick-start) · [Production guide](docs/deployment.md) · [Compare options](docs/comparison.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 > **[Try the Live Demo →](https://aitooor.github.io/Cleanbin/)**
 > Runs 100% client-side in your browser's memory on GitHub Pages — **nothing is saved** to any server or database, and refreshing the tab resets all state. Jump directly to the **[Editor](https://aitooor.github.io/Cleanbin/)**, **[Syntax Viewer](https://aitooor.github.io/Cleanbin/#/hono-rate-limiter)**, or **[Admin Dashboard](https://aitooor.github.io/Cleanbin/#/dashboard)**.
@@ -26,6 +28,24 @@ Minimalist, self-hosted pastebin built with **Hono + Vite + React 19 + SQL** (`S
 | ![Cleanbin Dashboard Overview](docs/screenshots/dashboard-overview.png) | ![Cleanbin Dashboard Pastes](docs/screenshots/dashboard-pastes.png) |
 
 ---
+
+## Docker quick start
+
+For a fresh Linux installation with Git, OpenSSL and Docker Compose v2:
+
+```bash
+git clone https://github.com/Aitooor/Cleanbin.git
+cd Cleanbin
+umask 077
+read -rp 'Admin email: ' email
+printf 'ADMIN_EMAIL=%s\nADMIN_PASSWORD=%s\nAUTH_SECRET=%s\nTRUST_PROXY=0\n' \
+  "$email" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
+mkdir data && sudo chown 1000:1000 data
+docker compose up --build --wait
+curl -fsS -H 'X-TTL: 1h' --data-binary 'Hello Cleanbin' http://127.0.0.1:3000/raw
+```
+
+Open [the editor](http://127.0.0.1:3000/) or [the project overview](http://127.0.0.1:3000/about.html). Use the generated credentials in `.env` at `/login`. Store the password in a password manager. Never repeat the initialization commands on an existing instance. See the [production guide](docs/deployment.md) before upgrading or exposing the service.
 
 ## Features
 
@@ -52,12 +72,12 @@ cat notes.md | curl -fsS \
   --data-binary @- https://your-host/raw
 ```
 
-## Quick Start
+## Local development
 
 ```bash
 cp .env_example .env
 # Edit .env and set AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-npm install
+npm ci
 npm run dev
 ```
 
