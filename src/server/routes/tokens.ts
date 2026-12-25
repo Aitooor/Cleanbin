@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
+import { getConfig } from '../config.js';
 import { requireBrowserSession } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 import {
   ApiTokenLimitError,
   ApiTokenValidationError,
@@ -11,6 +13,12 @@ import { getUserPasteUsage, getUserVisibilityCounts } from '../services/pastes.j
 import { getServerSettings } from '../services/settings.js';
 
 export const tokensRoutes = new Hono();
+
+const tokenCreateLimiter = rateLimit({
+  name: 'api-tokens',
+  windowMs: 5 * 60_000,
+  limit: () => getConfig().rateLimit.authPer5Min,
+});
 
 tokensRoutes.get('/api/tokens', async (c) => {
   const session = await requireBrowserSession(c);
@@ -40,7 +48,7 @@ tokensRoutes.get('/api/tokens', async (c) => {
   });
 });
 
-tokensRoutes.post('/api/tokens', async (c) => {
+tokensRoutes.post('/api/tokens', tokenCreateLimiter, async (c) => {
   const session = await requireBrowserSession(c);
   if (session instanceof Response) return session;
 

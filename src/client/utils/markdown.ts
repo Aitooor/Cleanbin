@@ -62,16 +62,14 @@ function escapeAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function safeCodePoint(cp: number): string {
+  return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+}
+
 function decodeBasicEntities(value: string): string {
   return value
-    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
-      const cp = Number.parseInt(hex, 16);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : '';
-    })
-    .replace(/&#([0-9]+);?/g, (_, dec) => {
-      const cp = Number.parseInt(dec, 10);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : '';
-    })
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => safeCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#([0-9]+);?/g, (_, dec) => safeCodePoint(Number.parseInt(dec, 10)))
     .replace(/&colon;/gi, ':')
     .replace(/&tab;/gi, '')
     .replace(/&newline;/gi, '')

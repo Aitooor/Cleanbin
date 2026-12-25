@@ -12,6 +12,8 @@
     "build:demo": "vite build",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "lint": "biome lint src tests",
+    "lint:fix": "biome lint --write src tests",
     "test": "vitest run",
     "backup": "tsx scripts/backup.ts"
   },
@@ -39,6 +41,7 @@
     "uqr": "^0.1.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.1.0",
     "@types/node-cron": "^3.0.11",

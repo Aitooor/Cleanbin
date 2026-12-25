@@ -14,6 +14,11 @@ function pruneBuckets(now: number): void {
   for (const [key, bucket] of buckets) {
     if (bucket.expiresAt <= now) buckets.delete(key);
   }
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    buckets.delete(oldestKey);
+  }
 }
 
 export interface RateLimitOptions {
@@ -34,9 +39,13 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler {
 
     let bucket = buckets.get(key);
     if (!bucket) {
+      pruneBuckets(now);
       bucket = { timestamps: [], expiresAt: now + options.windowMs };
-      buckets.set(key, bucket);
+    } else {
+      // Refresh LRU insertion order
+      buckets.delete(key);
     }
+    buckets.set(key, bucket);
 
     bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
     if (bucket.timestamps.length >= maxRequests) {
