@@ -73,7 +73,11 @@ jobs:
           export COOKIE_SECURE=0
           export PORT=4190
           cp scripts/e2e.mjs "$RUNNER_TEMP/e2e/"
-          node dist/server/server/index.js &
+          node dist/server/server/index.js > "$RUNNER_TEMP/e2e-server.log" 2>&1 &
           SERVER_PID=$!
-          trap "kill $SERVER_PID || true" EXIT
+          trap "cat '$RUNNER_TEMP/e2e-server.log' || true; kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4190/api/health >/dev/null 2>&1; then break; fi
+            sleep 0.25
+          done
           E2E_BASE_URL="http://127.0.0.1:4190" node "$RUNNER_TEMP/e2e/e2e.mjs"

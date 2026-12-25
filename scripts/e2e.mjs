@@ -4,16 +4,18 @@ import { chromium } from 'playwright';
 const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:4190';
 
 async function waitForServer() {
-  for (let i = 0; i < 40; i += 1) {
+  let lastError = '';
+  for (let i = 0; i < 60; i += 1) {
     try {
       const res = await fetch(`${BASE_URL}/api/health`);
       if (res.ok) return;
-    } catch {
-      // retry
+      lastError = `HTTP ${res.status}: ${await res.text()}`;
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error(`Cleanbin server did not start at ${BASE_URL}`);
+  throw new Error(`Cleanbin server did not start at ${BASE_URL} (${lastError})`);
 }
 
 async function run() {
