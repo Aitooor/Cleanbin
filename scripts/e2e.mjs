@@ -1,17 +1,36 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { chromium } from 'playwright';
 
 const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:4190';
+
+function httpGet(url) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        body += chunk;
+      });
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+    });
+    req.setTimeout(3000, () => {
+      req.destroy(new Error(`Timeout GET ${url}`));
+    });
+    req.on('error', reject);
+  });
+}
 
 async function waitForServer() {
   let lastError = '';
   for (let i = 0; i < 60; i += 1) {
     try {
-      const res = await fetch(`${BASE_URL}/api/health`);
-      if (res.ok) return;
-      lastError = `HTTP ${res.status}: ${await res.text()}`;
+      const res = await httpGet(`${BASE_URL}/api/health`);
+      if (res.status >= 200 && res.status < 300) return;
+      lastError = `HTTP ${res.status}: ${res.body}`;
     } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
+      const cause = err && typeof err === 'object' && 'cause' in err ? ` (cause: ${err.cause})` : '';
+      lastError = `${err instanceof Error ? err.message : String(err)}${cause}`;
     }
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -21,9 +40,9 @@ async function waitForServer() {
 async function run() {
   await waitForServer();
 
-  const openapiRes = await fetch(`${BASE_URL}/api/openapi.json`);
+  const openapiRes = await httpGet(`${BASE_URL}/api/openapi.json`);
   assert.equal(openapiRes.status, 200, 'OpenAPI endpoint should return 200');
-  const spec = await openapiRes.json();
+  const spec = JSON.parse(openapiRes.body);
   assert.equal(spec.openapi, '3.1.0', 'OpenAPI version should be 3.1.0');
 
   const browser = await chromium.launch();
