@@ -106,13 +106,15 @@ async function run() {
     await page.waitForSelector('text=1 read · ready (unopened)');
     const burnUrl = page.url();
 
-    await page.goto(burnUrl, { waitUntil: 'networkidle' });
-    await page.waitForSelector('button:has-text("reveal one-time paste")');
-    await page.click('button:has-text("reveal one-time paste")');
-    await page.waitForSelector('text=burn e2e payload');
+    const recipient = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await recipient.goto(burnUrl, { waitUntil: 'networkidle' });
+    await recipient.waitForSelector('button:has-text("reveal one-time paste")');
+    await recipient.click('button:has-text("reveal one-time paste")');
+    await recipient.waitForSelector('text=burn e2e payload');
 
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForSelector('text=Paste not found or already burned.');
+    await recipient.reload({ waitUntil: 'networkidle' });
+    await recipient.waitForSelector('text=Paste not found or already burned.');
+    await recipient.close();
 
     console.log('E2E checks passed!');
   } finally {
