@@ -36,7 +36,11 @@
 				"noDangerouslySetInnerHtml": "off"
 			},
 			"style": {
-				"noNonNullAssertion": "off"
+				"noNonNullAssertion": "off",
+				"noDescendingSpecificity": "off"
+			},
+			"complexity": {
+				"noImportantStyles": "off"
 			},
 			"a11y": {
 				"useKeyWithClickEvents": "off",

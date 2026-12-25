@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { NotificationProvider } from './components/NotificationProvider';
 import DashboardShell from './components/DashboardShell';

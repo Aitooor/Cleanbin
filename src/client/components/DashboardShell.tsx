@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FiFilePlus, FiLogOut } from 'react-icons/fi';
 import { IconButton } from './CleanUi';

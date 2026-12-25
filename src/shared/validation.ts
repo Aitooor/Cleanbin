@@ -5,7 +5,7 @@ export const MAX_PASTE_NAME_LENGTH = 240;
 export const MAX_REGEX_PATTERN_LENGTH = 120;
 
 // Rejects nested quantifiers like (a+)+, (.*)*, ([a-z]+){2,} that trigger catastrophic backtracking (ReDoS).
-const NESTED_QUANTIFIER_PATTERN = /(\([^()]*[+*?\}][^()]*\))\s*(?:[+*?]|\{\d+,?\d*\})/;
+const NESTED_QUANTIFIER_PATTERN = /(\([^()]*[+*?}][^()]*\))\s*(?:[+*?]|\{\d+,?\d*\})/;
 
 export function isValidPasteId(id: unknown): id is string {
   return typeof id === 'string' && PASTE_ID_PATTERN.test(id);

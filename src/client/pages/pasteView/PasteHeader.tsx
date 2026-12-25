@@ -1,0 +1,64 @@
+import type React from 'react';
+import { FiAlignLeft, FiClipboard, FiCode, FiCopy, FiDownload, FiEye, FiEyeOff, FiFilePlus, FiFileText, FiGrid, FiLock, FiSliders } from 'react-icons/fi';
+import type { PasteTtlOption, PasteVisibility } from '../../../shared/types';
+import { formatPasteNameHtml, LANGUAGE_NAMES } from './highlight';
+import { PasteStateBar } from './PasteStateBar';
+
+const btn: React.CSSProperties = { backgroundColor: '#1e1e1e', color: '#b0b0b0', border: '1px solid #333', borderRadius: 4, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
+
+interface PasteHeaderProps {
+  name: string; content: string; visibility: PasteVisibility; isEncrypted: boolean;
+  permanent: boolean; burnAfterRead: boolean; burned: boolean; unopenedBurnPreview: boolean;
+  timeLeftLabel: string | null; needsUnlock: boolean; langOverride: string; detectedLang: string;
+  isMarkdownCapable: boolean; markdownPreview: boolean; wordWrap: boolean; canManageState: boolean;
+  showStateBar: boolean; stateName: string; stateTtl: '' | PasteTtlOption; stateBusy: boolean;
+  onLangChange: (l: string) => void; onToggleMarkdown: () => void; onToggleWrap: () => void;
+  onCopy: () => void; onOpenRaw: () => void; onDownload: () => void; onOpenQr: () => void;
+  onClone: () => void; onToggleStateBar: () => void; onNew: () => void;
+  onStateNameChange: (v: string) => void;
+  onStatePatch: (patch: { visibility?: PasteVisibility; ttl?: PasteTtlOption }) => void;
+}
+
+export function PasteHeader(p: PasteHeaderProps) {
+  const ready = !p.needsUnlock && Boolean(p.content);
+  return (
+    <div style={{ alignSelf: 'flex-end', margin: '12px 12px 0 12px', maxWidth: 480, padding: 8, background: 'rgba(34,34,34,0.94)', border: '1px solid #333', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-end', fontSize: 11, fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace' }}>
+        {p.visibility === 'private' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#ffb74d' }}><FiEyeOff size={11} /> Private</span>}
+        {p.isEncrypted && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#90ee90' }}><FiLock size={11} /> E2EE</span>}
+        {p.unopenedBurnPreview && <span style={{ color: '#ffb74d' }}>1 read · ready (unopened)</span>}
+        {!p.unopenedBurnPreview && p.burned && <span style={{ color: '#e07a7a' }}>Burned · deleted from server</span>}
+        {!p.permanent && !p.burnAfterRead && p.timeLeftLabel && <span style={{ color: '#ffb74d' }}>{p.timeLeftLabel}</span>}
+      </div>
+      {p.name && <div title={p.name} style={{ maxWidth: 420, fontSize: 13, color: '#b0b0b0', fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace', textAlign: 'right', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: formatPasteNameHtml(p.name) }} />}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        {ready && (
+          <select aria-label="Syntax highlight language" value={p.langOverride} onChange={(e) => p.onLangChange(e.target.value)} style={{ width: 'auto', height: 34, marginBottom: 0, padding: '0 8px', backgroundColor: '#1e1e1e', color: '#888', border: '1px solid #333', borderRadius: 4, fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace', fontSize: 11, cursor: 'pointer' }}>
+            <option value="auto">auto · {p.detectedLang}</option><option value="plaintext">plaintext</option>
+            {LANGUAGE_NAMES.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        )}
+        {!p.needsUnlock && p.isMarkdownCapable && (
+          <button type="button" onClick={p.onToggleMarkdown} style={{ ...btn, height: 34, padding: '0 9px', gap: 5, fontSize: 11, fontFamily: 'monospace', backgroundColor: p.markdownPreview ? '#282828' : '#1e1e1e' }}>
+            {p.markdownPreview ? <FiCode size={14} /> : <FiEye size={14} />}<span>{p.markdownPreview ? 'Code' : 'Preview'}</span>
+          </button>
+        )}
+        {ready && (
+          <>
+            <button type="button" onClick={p.onToggleWrap} title="Toggle word wrap" aria-label="Toggle word wrap" style={{ ...btn, backgroundColor: p.wordWrap ? '#282828' : '#1e1e1e', color: p.wordWrap ? '#e0e0e0' : '#888' }}><FiAlignLeft size={16} /></button>
+            <button type="button" onClick={p.onCopy} title="Copy code" aria-label="Copy code" style={btn}><FiClipboard size={16} /></button>
+            <button type="button" onClick={p.onOpenRaw} title="Raw text" aria-label="Open raw text" style={btn}><FiFileText size={16} /></button>
+            <button type="button" onClick={p.onDownload} title="Download file" aria-label="Download file" style={btn}><FiDownload size={16} /></button>
+            <button type="button" onClick={p.onOpenQr} title="Share via QR code" aria-label="Share via QR code" style={btn}><FiGrid size={16} /></button>
+            <button type="button" onClick={p.onClone} title="Clone paste" aria-label="Clone paste" style={btn}><FiCopy size={16} /></button>
+            {p.canManageState && !p.unopenedBurnPreview && <button type="button" onClick={p.onToggleStateBar} title="Change paste state" aria-label="Change paste state" style={{ ...btn, backgroundColor: p.showStateBar ? '#282828' : '#1e1e1e' }}><FiSliders size={16} /></button>}
+          </>
+        )}
+        <button type="button" onClick={p.onNew} title="New paste" aria-label="New paste" style={btn}><FiFilePlus size={16} /></button>
+      </div>
+      {p.showStateBar && p.canManageState && !p.needsUnlock && (
+        <PasteStateBar name={p.name} stateName={p.stateName} visibility={p.visibility} permanent={p.permanent} burnAfterRead={p.burnAfterRead} stateTtl={p.stateTtl} busy={p.stateBusy} onStateNameChange={p.onStateNameChange} onPatch={p.onStatePatch} />
+      )}
+    </div>
+  );
+}

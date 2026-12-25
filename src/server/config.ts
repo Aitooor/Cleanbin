@@ -1,32 +1,9 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { AppConfig, CompressionType, SqlEngineType } from './configTypes.js';
 
-export type CompressionType = 'brotli' | 'gzip' | 'none';
-export type SqlEngineType = 'sqlite' | 'postgres' | 'mysql';
-
-export interface AppConfig {
-  nodeEnv: string;
-  port: number;
-  dataDir: string;
-  trustProxy: boolean;
-  pasteExpirationDays: number;
-  database: {
-    engine: SqlEngineType;
-    sqlitePath: string;
-    postgresUri?: string;
-    mysqlUri?: string;
-  };
-  compression: {
-    type: CompressionType;
-    quality: number;
-  };
-  rateLimit: {
-    pastePerMin: number;
-    authPer5Min: number;
-    totpPer5Min: number;
-  };
-}
+export type { AppConfig, CompressionType, SqlEngineType };
 
 function toInt(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
@@ -42,36 +19,33 @@ export function getDataDir(): string {
   return dir;
 }
 
-export function resolveDataPath(value: string | undefined, fallback: string, dataDir = getDataDir()): string {
-  const raw = value && value.trim() ? value.trim() : fallback;
+export function resolveDataPath(
+  value: string | undefined,
+  fallback: string,
+  dataDir = getDataDir()
+): string {
+  const raw = value?.trim() ? value.trim() : fallback;
   if (path.isAbsolute(raw)) return raw;
-  const relative = raw.replace(/^\.\//, '').replace(/^data[\\/]/, '');
-  return path.join(dataDir, relative);
+  return path.join(dataDir, raw.replace(/^\.\//, '').replace(/^data[\\/]/, ''));
 }
 
 function resolveSqlEngine(raw: string | undefined): SqlEngineType {
-  const normalized = (raw || 'SQLite').trim().toLowerCase();
-  if (normalized === 'postgres' || normalized === 'postgresql' || normalized === 'pg') {
-    return 'postgres';
-  }
-  if (normalized === 'mysql' || normalized === 'mariadb') {
-    return 'mysql';
-  }
+  const n = (raw || 'SQLite').trim().toLowerCase();
+  if (n === 'postgres' || n === 'postgresql' || n === 'pg') return 'postgres';
+  if (n === 'mysql' || n === 'mariadb') return 'mysql';
   return 'sqlite';
 }
 
 function resolveCompressionType(raw: string | undefined): CompressionType {
-  const normalized = (raw || 'brotli').trim().toLowerCase();
-  if (normalized === 'gzip') return 'gzip';
-  if (normalized === 'none') return 'none';
+  const n = (raw || 'brotli').trim().toLowerCase();
+  if (n === 'gzip' || n === 'none') return n;
   return 'brotli';
 }
 
 function toBrotliQuality(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(11, Math.max(0, parsed));
+  return Number.isFinite(parsed) ? Math.min(11, Math.max(0, parsed)) : fallback;
 }
 
 export function getConfig(): AppConfig {

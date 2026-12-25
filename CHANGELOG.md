@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.0 — 2026-12-25
+
+- Added password-based client-side E2EE (PBKDF2-SHA256 250k + AES-256-GCM, `cb-e2ee:v2p:`).
+- Added drag-and-drop / local file import (up to 2 MB text/code) in the editor.
+- Added QR code sharing modal, word-wrap toggle, and filename-aware download in the paste viewer.
+- Added `GET /api/health` endpoint reporting database connectivity and uptime.
+- Refactored the entire `src/` codebase into cohesive SOLID modules strictly `<= 100` lines each.
+- Enabled Biome linting with `--error-on-warnings` in CI.
+
 ## 2.4.0 — 2026-12-12
 
 - Added a standalone project overview at /about.html, static social preview text and a shortcut from the viewer to a new paste.

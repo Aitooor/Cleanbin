@@ -1,6 +1,6 @@
 {
   "name": "cleanbin",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "description": "Minimalist pastebin built with Hono, Vite, React, and SQL.",
   "type": "module",
@@ -12,7 +12,7 @@
     "build:demo": "vite build",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "lint": "biome lint src tests",
+    "lint": "biome lint --error-on-warnings src tests",
     "lint:fix": "biome lint --write src tests",
     "test": "vitest run",
     "backup": "tsx scripts/backup.ts"
