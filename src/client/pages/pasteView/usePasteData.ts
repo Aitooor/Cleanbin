@@ -10,7 +10,6 @@ export function usePasteData(id: string | undefined, routerState: unknown) {
   const [rawServer, setRawServer] = useState<string | null>(null);
   const [content, setContent] = useState('');
   const [name, setName] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
   const [version, setVersion] = useState(1);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
@@ -30,7 +29,7 @@ export function usePasteData(id: string | undefined, routerState: unknown) {
     if (!id) return;
     const rs = (routerState ?? null) as UnburnedState | null;
     if (rs?.unburnedPreview) {
-      setContent(rs.unburnedPreview.content); setName(rs.unburnedPreview.name); setTags([]); setVersion(1);
+      setContent(rs.unburnedPreview.content); setName(rs.unburnedPreview.name); setVersion(1);
       setBurnAfterRead(true); setBurned(false); setCanEdit(false); setUnopened(true); setRawServer(null); setUnlockMode('none');
       return;
     }
@@ -41,7 +40,7 @@ export function usePasteData(id: string | undefined, routerState: unknown) {
       const fc = typeof d.content === 'string' ? d.content : '';
       const fn = typeof d.name === 'string' ? d.name : '';
       setPermanent(d.permanent === true); setVisibility(d.visibility === 'private' ? 'private' : 'public');
-      setTags(Array.isArray(d.tags) ? d.tags.map(String) : []); setVersion(typeof d.version === 'number' ? d.version : 1);
+      setVersion(typeof d.version === 'number' ? d.version : 1);
       setCreatedAt(typeof d.createdAt === 'string' ? d.createdAt : null);
       setUpdatedAt(typeof d.updatedAt === 'string' ? d.updatedAt : null);
       setBurnAfterRead(Boolean(d.burnAfterRead)); setBurned(Boolean(d.burned));
@@ -57,9 +56,9 @@ export function usePasteData(id: string | undefined, routerState: unknown) {
   }, [id, routerState]);
 
   return {
-    rawServer, content, name, tags, version, createdAt, updatedAt, permanent, visibility, burnAfterRead, burned,
+    rawServer, content, name, version, createdAt, updatedAt, permanent, visibility, burnAfterRead, burned,
     canEdit, canManageState, stateTtl, stateName, unopened, expiresAt, unlockMode,
-    setContent, setName, setTags, setVersion, setPermanent, setVisibility, setBurnAfterRead,
+    setContent, setName, setVersion, setPermanent, setVisibility, setBurnAfterRead,
     setStateTtl, setStateName, setExpiresAt, setUnlockMode,
   };
 }

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { PasteTtlOption } from '../../shared/types.js';
-import { isValidCustomSlug, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeCustomSlug, normalizeEmail, normalizeTags } from '../../shared/validation.js';
+import { isValidCustomSlug, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeCustomSlug, normalizeEmail } from '../../shared/validation.js';
 import { getConfig } from '../config.js';
 import { getOptionalActiveSession, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
@@ -28,8 +28,7 @@ pasteRoutes.post('/api/raw', createLimiter, rawBody1Mb, handleCliRawUpload);
 pasteRoutes.post('/api/paste', createLimiter, jsonBody1Mb, async (c) => {
   const session = await getOptionalActiveSession(c);
   if (hasExplicitBearerHeader(c) && !session) return c.json({ message: 'Invalid or revoked API token' }, 401);
-  const { content, name, permanent: bodyPerm, ttl: bodyTtl, burnAfterRead: bodyBurn, visibility: bodyVis, slug: bodySlug, tags: bodyTags } = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
-  const tags = normalizeTags(bodyTags);
+  const { content, name, permanent: bodyPerm, ttl: bodyTtl, burnAfterRead: bodyBurn, visibility: bodyVis, slug: bodySlug } = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   if (typeof content !== 'string' || !content) return c.json({ message: 'Content is required' }, 400);
   if (content.length > MAX_PASTE_CONTENT_LENGTH) return c.json({ message: 'Paste content is too large' }, 413);
   const slug = normalizeCustomSlug(bodySlug);
@@ -51,9 +50,9 @@ pasteRoutes.post('/api/paste', createLimiter, jsonBody1Mb, async (c) => {
   const qe = await checkQuotaBeforeCreate(owner, session?.role ?? null, content, visibility);
   if (qe) return c.json({ message: qe, error: qe }, 403);
   const id = slug || crypto.randomUUID();
-  const created = await createPaste(id, content, trimmedName, permanent, owner, { ttl: ttlOption, burnAfterRead, visibility, tags });
+  const created = await createPaste(id, content, trimmedName, permanent, owner, { ttl: ttlOption, burnAfterRead, visibility });
   try { addPasteToCache(created); } catch { invalidateCache(); }
-  return c.json({ id, burnAfterRead, visibility, tags }, 201);
+  return c.json({ id, burnAfterRead, visibility }, 201);
 });
 
 pasteRoutes.get('/api/paste', async (c) => {
@@ -77,7 +76,7 @@ pasteRoutes.get('/api/paste/:id', async (c) => {
   if (!paste) return c.json({ error: 'Paste not found', message: 'Paste not found' }, 404);
   if (paste.burned) removePasteFromCache(id);
   const editable = !paste.burned && canEdit(paste, session);
-  return c.json({ content: paste.content, name: paste.name ?? '', permanent: paste.permanent, visibility: paste.visibility ?? 'public', tags: paste.tags ?? [], burnAfterRead: Boolean(paste.burnAfterRead), burned: Boolean(paste.burned), expiresAt: paste.permanent || paste.burned ? null : paste.expiresAt ?? null, owner: editable ? getOwner(paste) : null, sharedWith: editable ? getSharedWith(paste) : [], canEdit: editable, canManageState: !paste.burned && canManageState(paste, session), version: paste.version, createdAt: paste.createdAt ?? null, updatedAt: paste.updatedAt ?? paste.createdAt ?? null });
+  return c.json({ content: paste.content, name: paste.name ?? '', permanent: paste.permanent, visibility: paste.visibility ?? 'public', burnAfterRead: Boolean(paste.burnAfterRead), burned: Boolean(paste.burned), expiresAt: paste.permanent || paste.burned ? null : paste.expiresAt ?? null, owner: editable ? getOwner(paste) : null, sharedWith: editable ? getSharedWith(paste) : [], canEdit: editable, canManageState: !paste.burned && canManageState(paste, session), version: paste.version, createdAt: paste.createdAt ?? null, updatedAt: paste.updatedAt ?? paste.createdAt ?? null });
 });
 
 pasteRoutes.delete('/api/paste/:id', async (c) => {

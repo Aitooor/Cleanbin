@@ -42,7 +42,6 @@ export async function handleDemoPasteById(url: URL, method: string, init?: Reque
     if (typeof body.version === 'number' && body.version !== item.version) return jsonResponse({ error: 'Conflict', paste: { id: item.id, name: item.name, content: item.content, version: item.version, updatedAt: item.updatedAt } }, 409);
     if (typeof body.name === 'string') item.name = body.name.trim();
     if (typeof body.content === 'string') item.content = body.content;
-    if (Array.isArray(body.tags)) item.tags = body.tags.map(String).slice(0, 5);
     if (body.visibility === 'public' || body.visibility === 'private') item.visibility = body.visibility;
     if (typeof body.ttl === 'string') {
       if (body.ttl === 'permanent') { if (!item.name.trim()) return jsonResponse({ message: 'Name is required for permanent pastes' }, 400); item.permanent = true; item.burnAfterRead = false; delete item.expiresAt; }

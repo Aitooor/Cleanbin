@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { PasteTtlOption, PasteVisibility } from '../../../shared/types';
-import { normalizeTags } from '../../../shared/validation';
 import { useNotification } from '../../components/NotificationProvider';
 import { postBroadcast } from '../../utils/broadcast';
 import { encryptPastePayload } from '../../utils/e2ee';
@@ -9,7 +8,7 @@ import { encryptPasteWithPassword } from '../../utils/e2eePassword';
 import { buildPasteTarget } from '../../utils/urlHash';
 import type { EncryptionMode } from './EditorToolbar';
 
-interface EditorRouterState { clonedContent?: string; clonedName?: string; editContent?: string; editName?: string; editTags?: string[]; editVersion?: number; }
+interface EditorRouterState { clonedContent?: string; clonedName?: string; editContent?: string; editName?: string; editVersion?: number; }
 
 export function useEditorController({ cloneMode = false, editMode = false, isLoggedIn }: { cloneMode?: boolean; editMode?: boolean; isLoggedIn: boolean }) {
   const navigate = useNavigate();
@@ -18,7 +17,6 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
   const { addNotification } = useNotification();
   const [content, setContent] = useState('');
   const [name, setName] = useState('');
-  const [tagsInput, setTagsInput] = useState('');
   const [customSlug, setCustomSlug] = useState('');
   const [ttl, setTtl] = useState<PasteTtlOption>('30d');
   const [visibility, setVisibility] = useState<PasteVisibility>('public');
@@ -35,13 +33,13 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
   useEffect(() => {
     const state = (location.state ?? null) as EditorRouterState | null;
     if (editMode) {
-      if (typeof state?.editContent === 'string') { setContent(state.editContent); setName(state.editName ?? ''); setTagsInput((state.editTags ?? []).join(', ')); setVersion(state.editVersion); return; }
+      if (typeof state?.editContent === 'string') { setContent(state.editContent); setName(state.editName ?? ''); setVersion(state.editVersion); return; }
       if (!routeId) return;
       let active = true;
       fetch(`/api/paste/${encodeURIComponent(routeId)}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
         if (!active) return;
         setContent(typeof d.content === 'string' ? d.content : ''); setName(typeof d.name === 'string' ? d.name : '');
-        setTagsInput(Array.isArray(d.tags) ? d.tags.join(', ') : ''); setVersion(typeof d.version === 'number' ? d.version : undefined);
+        setVersion(typeof d.version === 'number' ? d.version : undefined);
       }).catch(() => { if (active) addNotification('Failed to load paste for editing.'); });
       return () => { active = false; };
     }
@@ -70,14 +68,13 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
         payloadContent = await encryptPasteWithPassword({ name: name.trim(), content }, encryptionPassword);
         payloadName = isPermanent ? 'Encrypted paste' : '';
       }
-      const tags = normalizeTags(tagsInput);
       if (editMode && routeId) {
-        const res = await fetch(`/api/paste/${encodeURIComponent(routeId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName.trim(), tags, ...(version !== undefined ? { version } : {}) }) });
+        const res = await fetch(`/api/paste/${encodeURIComponent(routeId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName.trim(), ...(version !== undefined ? { version } : {}) }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { addNotification(data.message || data.error || 'Failed to update paste.'); return; }
         postBroadcast({ type: 'paste_updated', id: routeId }); addNotification('Paste updated.'); navigate(buildPasteTarget(routeId, { key: keyB64Url }).routePath); return;
       }
-      const res = await fetch('/api/paste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName, permanent: isPermanent, ttl, burnAfterRead: isBurn, visibility: isPrivate ? 'private' : 'public', ...(tags.length ? { tags } : {}), ...(isLoggedIn && customSlug.trim() ? { slug: customSlug.trim() } : {}) }) });
+      const res = await fetch('/api/paste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName, permanent: isPermanent, ttl, burnAfterRead: isBurn, visibility: isPrivate ? 'private' : 'public', ...(isLoggedIn && customSlug.trim() ? { slug: customSlug.trim() } : {}) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { addNotification(data.message || 'Failed to save paste.'); return; }
       const target = buildPasteTarget(data.id, { key: keyB64Url });
@@ -92,7 +89,7 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
       navigate(target.routePath);
     } catch { addNotification('Failed to encrypt or save paste.'); }
     finally { setSaving(false); }
-  }, [saving, editMode, routeId, version, isPermanent, isPrivate, isBurn, isLoggedIn, customSlug, tagsInput, encryptionMode, encryptionPassword, name, content, ttl, addNotification, navigate]);
+  }, [saving, editMode, routeId, version, isPermanent, isPrivate, isBurn, isLoggedIn, customSlug, encryptionMode, encryptionPassword, name, content, ttl, addNotification, navigate]);
 
-  return { content, setContent, name, setName, tagsInput, setTagsInput, customSlug, setCustomSlug, ttl, setTtl, visibility, setVisibility, encryptionMode, setEncryptionMode, encryptionPassword, setEncryptionPassword, saving, isPermanent, isPrivate, isBurn, handleSave, navigate };
+  return { content, setContent, name, setName, customSlug, setCustomSlug, ttl, setTtl, visibility, setVisibility, encryptionMode, setEncryptionMode, encryptionPassword, setEncryptionPassword, saving, isPermanent, isPrivate, isBurn, handleSave, navigate };
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1 — 2026-12-25
+
+- Removed paste tags completely across UI, API, demo mode, CLI helpers, and SQLite/SQL schema (automatically drops legacy `tags` column on SQLite startup) to keep Cleanbin strictly minimalist.
+- Hid the editor status footer completely when the editor is empty so `/` has zero extra chrome.
+
 ## 2.7.0 — 2026-12-25
 
 - Added in-place editing (`/edit/:id`, shortcut `e` in viewer) preserving the paste URL/slug and showing an `Edited · vN` indicator.

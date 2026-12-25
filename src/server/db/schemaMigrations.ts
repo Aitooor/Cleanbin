@@ -14,7 +14,6 @@ const SQLITE_PASTE_COLUMNS: Array<[string, string]> = [
   ['raw_bytes', 'INTEGER NOT NULL DEFAULT 0'],
   ['stored_bytes', 'INTEGER NOT NULL DEFAULT 0'],
   ['is_private', 'INTEGER NOT NULL DEFAULT 0'],
-  ['tags', "TEXT NOT NULL DEFAULT '[]'"],
 ];
 
 const EXTRA_PASTE_COLUMNS: Array<[string, string]> = [
@@ -23,7 +22,6 @@ const EXTRA_PASTE_COLUMNS: Array<[string, string]> = [
   ['raw_bytes', 'INTEGER NOT NULL DEFAULT 0'],
   ['stored_bytes', 'INTEGER NOT NULL DEFAULT 0'],
   ['is_private', 'INTEGER NOT NULL DEFAULT 0'],
-  ['tags', "TEXT NOT NULL DEFAULT '[]'"],
 ];
 
 export async function createIndexSafe(
@@ -52,6 +50,9 @@ export async function upgradeExistingSqliteSchema(adapter: SqlAdapter): Promise<
   const existing = new Set(pasteCols.map((c) => c.name));
   for (const [col, def] of SQLITE_PASTE_COLUMNS) {
     if (!existing.has(col)) await adapter.execute(`ALTER TABLE pastes ADD COLUMN ${col} ${def}`);
+  }
+  if (existing.has('tags')) {
+    await adapter.execute('ALTER TABLE pastes DROP COLUMN tags');
   }
 }
 

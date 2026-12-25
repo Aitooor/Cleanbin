@@ -9,7 +9,7 @@ import { PasteStateBar } from './PasteStateBar';
 const btn: React.CSSProperties = { backgroundColor: 'var(--cb-bg)', color: 'var(--cb-text-muted)', border: '1px solid var(--cb-border)', borderRadius: 4, padding: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
 interface PasteHeaderProps {
-  name: string; content: string; tags: string[]; version: number; visibility: PasteVisibility; isEncrypted: boolean;
+  name: string; content: string; version: number; visibility: PasteVisibility; isEncrypted: boolean;
   permanent: boolean; burnAfterRead: boolean; burned: boolean; unopenedBurnPreview: boolean;
   timeLeftLabel: string | null; needsUnlock: boolean; langOverride: string; detectedLang: string;
   isMarkdownCapable: boolean; markdownPreview: boolean; wordWrap: boolean; canEdit: boolean; canManageState: boolean;
@@ -37,11 +37,6 @@ export function PasteHeader(p: PasteHeaderProps) {
         {!p.permanent && !p.burnAfterRead && p.timeLeftLabel && <span style={{ color: 'var(--cb-warn)' }}>{p.timeLeftLabel}</span>}
       </div>
       {p.name && <div title={p.name} style={{ maxWidth: 460, fontSize: 13, color: 'var(--cb-text-muted)', fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace', textAlign: 'right', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: formatPasteNameHtml(p.name) }} />}
-      {p.tags.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>
-          {p.tags.map((t) => <span key={t} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'var(--cb-code-bg)', color: 'var(--cb-text-muted)', border: '1px solid var(--cb-border)', fontFamily: 'monospace' }}>#{t}</span>)}
-        </div>
-      )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         {ready && (
           <select aria-label="Syntax highlight language" value={p.langOverride} onChange={(e) => p.onLangChange(e.target.value)} style={{ width: 'auto', height: 34, marginBottom: 0, padding: '0 8px', backgroundColor: 'var(--cb-bg)', color: 'var(--cb-text-dim)', border: '1px solid var(--cb-border)', borderRadius: 4, fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace', fontSize: 11, cursor: 'pointer' }}>

@@ -24,7 +24,6 @@ export function PasteEditModal({
         </div>
       )}
       <label className="cb-field"><span className="cb-label">name</span><input className="cb-input" value={editing.name} onChange={(e) => onChange({ name: e.target.value })} /></label>
-      <label className="cb-field"><span className="cb-label">tags (comma-separated, max 5)</span><input className="cb-input" placeholder="notes, api, config" value={editing.tags} onChange={(e) => onChange({ tags: e.target.value })} /></label>
       {editing.canManageState && (
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <label className="cb-field" style={{ flex: '1 1 130px' }}>

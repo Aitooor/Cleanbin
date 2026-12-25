@@ -1,6 +1,6 @@
 {
   "name": "cleanbin",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "private": true,
   "description": "Minimalist pastebin built with Hono, Vite, React, and SQL.",
   "type": "module",

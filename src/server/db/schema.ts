@@ -31,8 +31,7 @@ export async function ensureSchema(adapter: SqlAdapter): Promise<void> {
       sliding_ttl INTEGER NOT NULL DEFAULT 1,
       raw_bytes INTEGER NOT NULL DEFAULT 0,
       stored_bytes INTEGER NOT NULL DEFAULT 0,
-      is_private INTEGER NOT NULL DEFAULT 0,
-      tags TEXT NOT NULL DEFAULT '[]'
+      is_private INTEGER NOT NULL DEFAULT 0
     )
   `);
 

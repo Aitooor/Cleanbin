@@ -2,7 +2,7 @@ export const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'Cleanbin API',
-    version: '2.7.0',
+    version: '2.7.1',
     description: 'REST API for creating, reading, managing, and sharing pastes on Cleanbin.',
     license: { name: 'MIT' },
   },
@@ -54,7 +54,6 @@ export const OPENAPI_SPEC = {
                   content: { type: 'string' },
                   name: { type: 'string' },
                   slug: { type: 'string' },
-                  tags: { type: 'array', items: { type: 'string' }, maxItems: 5 },
                   ttl: { type: 'string', enum: ['1h', '24h', '7d', '30d', 'burn', 'permanent'] },
                   visibility: { type: 'string', enum: ['public', 'private'] },
                   permanent: { type: 'boolean' },

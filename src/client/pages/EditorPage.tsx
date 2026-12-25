@@ -40,7 +40,7 @@ export default function EditorPage({ cloneMode = false, editMode = false }: { cl
         ) : (
           <textarea ref={textareaRef} value={ed.content} onChange={(e) => ed.setContent(e.target.value)} onKeyDown={(e) => applyTabIndent(e, ed.content, ed.setContent, textareaRef)} placeholder="Write your paste here (or drag & drop a file)..." className="editor-textarea" style={{ flex: 1, width: '100%', backgroundColor: 'var(--cb-bg)', color: 'var(--cb-text)', border: 'none', padding: 10, fontFamily: 'monospace', resize: 'none', overflowY: 'auto' }} />
         )}
-        <EditorStatusFooter content={ed.content} showTags={isLoggedIn || editMode} tagsInput={ed.tagsInput} markdownPreview={markdownPreview} onTagsChange={ed.setTagsInput} onTogglePreview={() => setMarkdownPreview((v) => !v)} />
+        <EditorStatusFooter content={ed.content} markdownPreview={markdownPreview} onTogglePreview={() => setMarkdownPreview((v) => !v)} />
         <EditorToolbar editMode={editMode} isLoggedIn={isLoggedIn} isPermanent={ed.isPermanent} isPrivate={ed.isPrivate} isBurn={ed.isBurn} encryptionMode={ed.encryptionMode} encryptionPassword={ed.encryptionPassword} customSlug={ed.customSlug} theme={theme} ttl={ed.ttl} hasContent={Boolean(ed.content)} saving={ed.saving} onNavigateDashboard={() => ed.navigate('/dashboard')} onNavigateLogin={() => ed.navigate('/login')} onEncryptionModeChange={ed.setEncryptionMode} onPasswordChange={ed.setEncryptionPassword} onSlugChange={ed.setCustomSlug} onToggleTheme={toggleTheme} onToggleVisibility={() => ed.setVisibility((v) => (v === 'private' ? 'public' : 'private'))} onTtlChange={ed.setTtl} onImportClick={() => fileInputRef.current?.click()} onClear={() => ed.setContent('')} onSave={() => void ed.handleSave()} />
       </div>
     </div>

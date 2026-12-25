@@ -16,13 +16,11 @@ export function decoratePaste(item: DemoPaste) {
 }
 
 function getFieldValue(item: DemoPaste, field?: string): string {
-  const tagsText = (item.tags ?? []).join(' ');
   if (field === 'name') return item.name || '';
   if (field === 'content') return item.content || '';
   if (field === 'id') return item.id || '';
   if (field === 'owner') return item.owner || '';
-  if (field === 'tags') return tagsText;
-  return `${item.name || ''} ${item.content || ''} ${item.id || ''} ${item.owner || ''} ${tagsText}`;
+  return `${item.name || ''} ${item.content || ''} ${item.id || ''} ${item.owner || ''}`;
 }
 
 function matchesRule(rule: PasteFilterRule, item: DemoPaste): boolean {

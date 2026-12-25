@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { computeLineDiff } from '../src/client/utils/lineDiff.js';
 import { createApp } from '../src/server/app.js';
 import { getDb, resetDbForTests } from '../src/server/db/index.js';
+import { upgradeExistingSqliteSchema } from '../src/server/db/schemaMigrations.js';
 import { resetRateLimitsForTests } from '../src/server/middleware/rateLimit.js';
 import { createApiToken } from '../src/server/services/apiTokens.js';
 import { createUser } from '../src/server/services/users.js';
-import { isValidCustomSlug, normalizeTags } from '../src/shared/validation.js';
+import { isValidCustomSlug } from '../src/shared/validation.js';
 
 let tempDir: string;
 
@@ -30,12 +31,19 @@ afterEach(async () => {
   await fs.rm(tempDir, { recursive: true, force: true });
 });
 
-describe('Cleanbin v2.7.0 features', () => {
-  it('normalizes tags and reserves edit/diff slugs', () => {
-    expect(normalizeTags(' Ops, DEPLOY!, ops, a, b, c, d, e ')).toEqual(['ops', 'deploy', 'a', 'b', 'c']);
-    expect(normalizeTags(['TypeScript', 'ts!', '   ', 'node_22'])).toEqual(['typescript', 'ts', 'node_22']);
+describe('Cleanbin v2.7.x features', () => {
+  it('reserves edit/diff slugs and drops legacy tags column on SQLite migration', async () => {
     expect(isValidCustomSlug('edit')).toBe(false);
     expect(isValidCustomSlug('diff')).toBe(false);
+
+    const db = await getDb();
+    await db.execute("ALTER TABLE pastes ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
+    let cols = await db.query<{ name: string }>('PRAGMA table_info(pastes)');
+    expect(cols.some((c) => c.name === 'tags')).toBe(true);
+
+    await upgradeExistingSqliteSchema(db);
+    cols = await db.query<{ name: string }>('PRAGMA table_info(pastes)');
+    expect(cols.some((c) => c.name === 'tags')).toBe(false);
   });
 
   it('computes line diffs accurately', () => {
@@ -44,7 +52,7 @@ describe('Cleanbin v2.7.0 features', () => {
     expect(res.lines.map((l) => `${l.type}:${l.text}`)).toEqual(['same:a', 'del:b', 'add:x', 'same:c', 'add:d']);
   });
 
-  it('supports tags, in-place edits, 5-revision history cap, privacy, and cleanup on delete', async () => {
+  it('supports in-place edits, 5-revision history cap, privacy, and cleanup on delete', async () => {
     const app = createApp();
     await createUser({ email: 'dev@example.com', password: 'DevStrongPassword123', role: 'user', permanentDeleteLimit: 2 });
     const { token } = await createApiToken('dev@example.com', 'cli');
@@ -53,27 +61,18 @@ describe('Cleanbin v2.7.0 features', () => {
     const created = await app.request('/api/paste', {
       method: 'POST',
       headers: authHeaders,
-      body: JSON.stringify({ content: 'v1 text', name: 'Release Notes', slug: 'rel-notes', tags: ['ops', 'v2'], visibility: 'private' }),
+      body: JSON.stringify({ content: 'v1 text', name: 'Release Notes', slug: 'rel-notes', visibility: 'private' }),
     });
     expect(created.status).toBe(201);
-    const createdBody = (await created.json()) as { id: string; tags: string[] };
+    const createdBody = (await created.json()) as { id: string };
     expect(createdBody.id).toBe('rel-notes');
-    expect(createdBody.tags).toEqual(['ops', 'v2']);
-
-    // Filter by tag in dashboard API
-    const filtered = await app.request('/api/pastes?scope=mine&filter=ops&filterField=tags', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    expect(filtered.status).toBe(200);
-    const filteredBody = (await filtered.json()) as { items: Array<{ id: string }> };
-    expect(filteredBody.items.map((i) => i.id)).toEqual(['rel-notes']);
 
     // Edit content 6 times -> keeps latest 5 revisions only
     for (let i = 2; i <= 7; i += 1) {
       const patched = await app.request('/api/paste/rel-notes', {
         method: 'PATCH',
         headers: authHeaders,
-        body: JSON.stringify({ content: `v${i} text`, tags: ['ops', `v${i}`] }),
+        body: JSON.stringify({ content: `v${i} text` }),
       });
       expect(patched.status).toBe(200);
     }

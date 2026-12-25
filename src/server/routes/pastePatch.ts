@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { PasteTtlOption } from '../../shared/types.js';
-import { isValidEmail, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeEmail, normalizeTags } from '../../shared/validation.js';
+import { isValidEmail, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeEmail } from '../../shared/validation.js';
 import { requireSession } from '../middleware/auth.js';
 import { canEdit, canManageState, getOwner, getSharedWith, isAdmin } from '../services/pasteAccess.js';
 import { type getPaste, getPasteMetadata, type PasteStatePatch, updatePaste, updatePasteState } from '../services/pastes.js';
@@ -17,10 +17,9 @@ export async function handlePatchPaste(c: Context): Promise<Response> {
   if (!meta) return c.json({ message: 'Paste not found' }, 404);
   if (!canEdit(meta, auth)) return c.json({ error: 'You do not have access to this paste' }, 403);
 
-  const { name, content, tags: bodyTags, version, visibility, ttl, owner: bodyOwner } = ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-  const patch: { name?: string; content?: string; tags?: string[]; expectedVersion?: number } = {};
+  const { name, content, version, visibility, ttl, owner: bodyOwner } = ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const patch: { name?: string; content?: string; expectedVersion?: number } = {};
   const statePatch: PasteStatePatch = {};
-  if (bodyTags !== undefined) patch.tags = normalizeTags(bodyTags);
 
   if (name !== undefined) {
     if (typeof name !== 'string') return c.json({ message: 'Invalid name' }, 400);
@@ -66,10 +65,10 @@ export async function handlePatchPaste(c: Context): Promise<Response> {
     const vqe = await checkQuotaBeforeVisibilityChange(statePatch.owner !== undefined ? statePatch.owner : meta.owner, statePatch.visibility);
     if (vqe) return c.json({ message: vqe, error: vqe }, 403);
   }
-  if (patch.name === undefined && patch.content === undefined && patch.tags === undefined && !wantsState) return c.json({ message: 'No changes provided' }, 400);
+  if (patch.name === undefined && patch.content === undefined && !wantsState) return c.json({ message: 'No changes provided' }, 400);
 
   let updated = null as Awaited<ReturnType<typeof getPaste>>;
-  if (patch.name !== undefined || patch.content !== undefined || patch.tags !== undefined) {
+  if (patch.name !== undefined || patch.content !== undefined) {
     const result = await updatePaste(id, patch);
     if (result.status === 'not_found') return c.json({ message: 'Paste not found' }, 404);
     if (result.status === 'conflict') {
@@ -88,6 +87,6 @@ export async function handlePatchPaste(c: Context): Promise<Response> {
   try { updatePasteInCache(id, fp); } catch { invalidateCache(); }
   return c.json({
     success: true,
-    paste: { id, name: fp.name ?? '', content: fp.content, tags: fp.tags ?? [], owner: getOwner(fp), sharedWith: getSharedWith(fp), permanent: fp.permanent, visibility: fp.visibility ?? 'public', burnAfterRead: Boolean(fp.burnAfterRead), expiresAt: fp.expiresAt ?? null, version: fp.version, updatedAt: fp.updatedAt ?? null },
+    paste: { id, name: fp.name ?? '', content: fp.content, owner: getOwner(fp), sharedWith: getSharedWith(fp), permanent: fp.permanent, visibility: fp.visibility ?? 'public', burnAfterRead: Boolean(fp.burnAfterRead), expiresAt: fp.expiresAt ?? null, version: fp.version, updatedAt: fp.updatedAt ?? null },
   });
 }

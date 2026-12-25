@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DashboardUser, ListedPaste, PasteFilterRule, PasteListQuery, PasteMatchMode, PasteScope } from '../../../shared/types';
-import { normalizeTags } from '../../../shared/validation';
 import BulkDeleteModal, { type BulkDeleteMode } from '../../components/BulkDeleteModal';
 import { Button, ConfirmModal, type ConfirmRequest } from '../../components/CleanUi';
 import FiltersBar from '../../components/FiltersBar';
@@ -53,7 +52,7 @@ export default function PastesPage() {
   const saveEdit = async (overrideVersion?: number) => {
     if (!editing) return;
     setEditing((p) => (p ? { ...p, saving: true, error: null } : p));
-    const payload: Record<string, unknown> = { name: editing.name, content: editing.content, tags: normalizeTags(editing.tags), version: overrideVersion ?? editing.version };
+    const payload: Record<string, unknown> = { name: editing.name, content: editing.content, version: overrideVersion ?? editing.version };
     if (editing.canManageState) {
       if (editing.visibility !== editing.initialVisibility) payload.visibility = editing.visibility;
       if (editing.ttlChoice) payload.ttl = editing.ttlChoice;
