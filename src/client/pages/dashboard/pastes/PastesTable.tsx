@@ -1,4 +1,4 @@
-import { FiClipboard, FiCopy, FiEdit2, FiEye, FiShare2, FiTrash2 } from 'react-icons/fi';
+import { FiClipboard, FiCopy, FiEdit2, FiEye, FiShare2, FiTrash2 } from '../../../components/Icons';
 import type { ListedPaste } from '../../../../shared/types';
 import { IconButton } from '../../../components/CleanUi';
 import { formatDateTime } from '../../../utils/format';

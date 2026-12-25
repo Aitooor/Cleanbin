@@ -1,4 +1,4 @@
-import { FiExternalLink } from 'react-icons/fi';
+import { FiExternalLink } from '../../../components/Icons';
 import type { ListedPaste } from '../../../../shared/types';
 import { IconButton } from '../../../components/CleanUi';
 import { formatDateTime } from '../../../utils/format';

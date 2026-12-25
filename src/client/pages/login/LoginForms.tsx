@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FiKey } from 'react-icons/fi';
+import { FiKey } from '../../components/Icons';
 
 export const loginPrimaryBtn: React.CSSProperties = {
   width: '100%', background: 'var(--cb-surface-hover)', color: 'var(--cb-text)', border: '1px solid var(--cb-border-strong)',

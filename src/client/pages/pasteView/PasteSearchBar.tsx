@@ -1,4 +1,4 @@
-import { FiChevronDown, FiChevronUp, FiX } from 'react-icons/fi';
+import { FiChevronDown, FiChevronUp, FiX } from '../../components/Icons';
 
 interface PasteSearchBarProps {
   query: string;

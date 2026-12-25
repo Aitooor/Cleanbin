@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0 — 2026-12-25
+
+- Made automatic disk backups opt-in by defaulting `BACKUP_CRON` to `off` (manual `npm run backup` remains unchanged).
+- Added bounded in-memory static asset caching (`src/server/http/staticCache.ts`) with `ETag` (`304 Not Modified`) and pre-compressed Brotli/Gzip negotiation to eliminate repeated disk reads.
+- Replaced `react-icons` with exact inline Feather SVG components (`src/client/components/Icons.tsx`), keeping every icon pixel-for-pixel identical while trimming bundle size and dependencies.
+- Updated `README.md` concisely with current features (`X-Slug`, password E2EE, `/edit/:id`, `/diff`, `/api/health`, `/api/openapi.json`, opt-in `BACKUP_CRON`).
+
 ## 2.8.0 — 2026-12-25
 
 - Extended native light-theme CSS variables across `/dashboard`, `/login`, `/setup`, modals, notifications, and Markdown preview (`.cb-md`) while keeping dark mode pixel-for-pixel identical.

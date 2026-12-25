@@ -1,4 +1,4 @@
-import { FiEye, FiEyeOff, FiFilePlus, FiLogIn, FiMoon, FiSave, FiSliders, FiSun, FiUpload } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiFilePlus, FiLogIn, FiMoon, FiSave, FiSliders, FiSun, FiUpload } from '../../components/Icons';
 import type { PasteTtlOption, PasteVisibility } from '../../../shared/types';
 import type { CleanbinTheme } from '../../hooks/useTheme';
 

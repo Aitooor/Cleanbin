@@ -1,4 +1,4 @@
-import { FiClipboard, FiEdit2, FiRefreshCw, FiShield, FiTrash2 } from 'react-icons/fi';
+import { FiClipboard, FiEdit2, FiRefreshCw, FiShield, FiTrash2 } from '../../../components/Icons';
 import type { DashboardUser, SessionRole } from '../../../../shared/types';
 import { Button, type ConfirmRequest, IconButton } from '../../../components/CleanUi';
 import { formatBytes, formatDate } from '../../../utils/format';

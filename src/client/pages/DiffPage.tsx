@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FiArrowLeft, FiMoon, FiSun } from 'react-icons/fi';
+import { FiArrowLeft, FiMoon, FiSun } from '../components/Icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { computeLineDiff } from '../utils/lineDiff';

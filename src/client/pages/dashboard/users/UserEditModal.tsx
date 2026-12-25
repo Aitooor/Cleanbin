@@ -1,4 +1,4 @@
-import { FiClipboard } from 'react-icons/fi';
+import { FiClipboard } from '../../../components/Icons';
 import type { DashboardUser, SessionRole } from '../../../../shared/types';
 import { Button, IconButton, Modal } from '../../../components/CleanUi';
 

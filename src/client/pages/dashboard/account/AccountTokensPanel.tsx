@@ -1,4 +1,4 @@
-import { FiClipboard } from 'react-icons/fi';
+import { FiClipboard } from '../../../components/Icons';
 import type { ApiTokenInfo } from '../../../../shared/types';
 import { Button, type ConfirmRequest, IconButton } from '../../../components/CleanUi';
 import { formatDate, formatDateTime } from '../../../utils/format';

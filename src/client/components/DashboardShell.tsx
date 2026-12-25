@@ -1,6 +1,6 @@
 import type React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FiFilePlus, FiLogOut } from 'react-icons/fi';
+import { FiFilePlus, FiLogOut } from './Icons';
 import { IconButton } from './CleanUi';
 import { useSession } from '../hooks/useSession';
 

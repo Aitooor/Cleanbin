@@ -1,4 +1,4 @@
-import { FiCode, FiEye } from 'react-icons/fi';
+import { FiCode, FiEye } from '../../components/Icons';
 
 interface EditorStatusFooterProps {
   content: string;

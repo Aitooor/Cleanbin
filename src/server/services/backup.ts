@@ -73,7 +73,7 @@ export async function runBackup(): Promise<string> {
 
 export function startBackupCron(): void {
   if (backupTask) return;
-  const schedule = (process.env.BACKUP_CRON ?? '30 3 * * *').trim();
+  const schedule = (process.env.BACKUP_CRON ?? 'off').trim();
   if (!schedule || schedule.toLowerCase() === 'off' || schedule === '0') return;
   if (!cron.validate(schedule)) return;
 

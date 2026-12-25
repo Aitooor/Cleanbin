@@ -1,5 +1,5 @@
 import type React from 'react';
-import { FiAlignLeft, FiClipboard, FiCode, FiCopy, FiDownload, FiEdit2, FiEye, FiEyeOff, FiFilePlus, FiFileText, FiGrid, FiHelpCircle, FiLock, FiMoon, FiSearch, FiSliders, FiSun } from 'react-icons/fi';
+import { FiAlignLeft, FiClipboard, FiCode, FiCopy, FiDownload, FiEdit2, FiEye, FiEyeOff, FiFilePlus, FiFileText, FiGrid, FiHelpCircle, FiLock, FiMoon, FiSearch, FiSliders, FiSun } from '../../components/Icons';
 import type { PasteTtlOption, PasteVisibility } from '../../../shared/types';
 import type { CleanbinTheme } from '../../hooks/useTheme';
 import { formatPasteNameHtml, LANGUAGE_NAMES } from './highlight';

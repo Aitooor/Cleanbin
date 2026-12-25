@@ -1,4 +1,4 @@
-import { FiFilter, FiTrash2, FiX } from 'react-icons/fi';
+import { FiFilter, FiTrash2, FiX } from '../../../components/Icons';
 import type { PasteFilterRule, PasteScope } from '../../../../shared/types';
 import type { BulkDeleteMode } from '../../../components/BulkDeleteModal';
 import { Button } from '../../../components/CleanUi';

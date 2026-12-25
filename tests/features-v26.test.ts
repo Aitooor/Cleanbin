@@ -45,7 +45,7 @@ describe('Cleanbin v2.6.0 features', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { openapi: string; info: { version: string }; paths: Record<string, unknown> };
     expect(body.openapi).toBe('3.1.0');
-    expect(body.info.version).toBe('2.8.0');
+    expect(body.info.version).toBe('2.9.0');
     expect(body.paths['/api/health']).toBeDefined();
     expect(body.paths['/raw']).toBeDefined();
     expect(body.paths['/api/paste']).toBeDefined();
