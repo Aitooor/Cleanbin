@@ -5,6 +5,7 @@ import { getOptionalActiveSession } from './middleware/auth.js';
 import { securityHeaders } from './middleware/security.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { openapiRoutes } from './routes/openapi.js';
 import { passkeyRoutes } from './routes/passkey.js';
 import { pasteRoutes } from './routes/paste.js';
 import { pastesRoutes } from './routes/pastes.js';
@@ -26,6 +27,7 @@ export function createApp(options: CreateAppOptions = {}): Hono {
   app.use('*', securityHeaders);
 
   app.route('/', healthRoutes);
+  app.route('/', openapiRoutes);
   app.route('/', pasteRoutes);
   app.route('/', pastesRoutes);
   app.route('/', authRoutes);

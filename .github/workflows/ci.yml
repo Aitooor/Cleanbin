@@ -42,3 +42,37 @@ jobs:
         env:
           VITE_DEMO_MODE: '1'
           VITE_BASE_PATH: '/Cleanbin/'
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: verify
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies & build
+        run: npm ci && npm run build
+
+      - name: Run Playwright E2E checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/e2e" playwright@1.56.1
+          "$RUNNER_TEMP/e2e/node_modules/.bin/playwright" install chromium
+          export DATA_DIR="$RUNNER_TEMP/cb-e2e-data"
+          export DATABASE__SAVE_TYPE=SQLite
+          export DATABASE__SQLITE_DB_PATH="$DATA_DIR/pastes.db"
+          export AUTH_SECRET="ci-e2e-secret-key-at-least-32-bytes"
+          export ADMIN_EMAIL="admin@example.com"
+          export ADMIN_PASSWORD="StrongAdminPassword!"
+          export COOKIE_SECURE=0
+          export PORT=4190
+          node dist/server/server/index.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          NODE_PATH="$RUNNER_TEMP/e2e/node_modules" E2E_BASE_URL="http://127.0.0.1:4190" node scripts/e2e.mjs

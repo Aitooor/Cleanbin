@@ -90,6 +90,17 @@ p {
 }
 
 /* Editor name hint: exact original mobile-first rules */
+html[data-theme='light'],
+html[data-theme='light'] body {
+  color-scheme: light;
+  background-color: #f5f6f8 !important;
+  color: #1a1d21 !important;
+}
+
+html[data-theme='light'] #root > div {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
 .editor-name-hint {
   margin: 0;
   margin-bottom: 6px;
@@ -108,7 +119,18 @@ p {
 }
 
 @media (min-width: 37.5rem) {
-  .editor-name-hint {
+  html[data-theme='light'],
+html[data-theme='light'] body {
+  color-scheme: light;
+  background-color: #f5f6f8 !important;
+  color: #1a1d21 !important;
+}
+
+html[data-theme='light'] #root > div {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+.editor-name-hint {
     margin-bottom: 10px;
     font-size: 12px;
   }

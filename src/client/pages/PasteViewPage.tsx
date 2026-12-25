@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import type { PasteTtlOption, PasteVisibility } from '../../shared/types';
 import { useNotification } from '../components/NotificationProvider';
 import { ShareQrModal } from '../components/ShareQrModal';
+import { ShortcutsModal } from '../components/ShortcutsModal';
+import { useTheme } from '../hooks/useTheme';
 import { listenBroadcast, postBroadcast } from '../utils/broadcast';
 import { decryptPastePayload } from '../utils/e2ee';
 import { decryptPasteWithPassword } from '../utils/e2eePassword';
@@ -15,6 +17,8 @@ import { PasteHeader } from './pasteView/PasteHeader';
 import { PasteUnlockPrompt } from './pasteView/PasteUnlockPrompt';
 import { useExpiryCountdown } from './pasteView/useCountdown';
 import { usePasteData } from './pasteView/usePasteData';
+import { usePasteSearch } from './pasteView/usePasteSearch';
+import { useViewerShortcuts } from './pasteView/useViewerShortcuts';
 
 export default function PasteViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -22,7 +26,9 @@ export default function PasteViewPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { addNotification } = useNotification();
+  const { theme, toggleTheme } = useTheme();
   const data = usePasteData(id, location.state);
+  const search = usePasteSearch(data.content);
   const [showStateBar, setShowStateBar] = useState(false);
   const [stateBusy, setStateBusy] = useState(false);
   const [showImports, setShowImports] = useState(false);
@@ -30,6 +36,7 @@ export default function PasteViewPage() {
   const [mdPreview, setMdPreview] = useState(false);
   const [wordWrap, setWordWrap] = useState(true);
   const [qrOpen, setQrOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [unlockInput, setUnlockInput] = useState('');
   const [unlockErr, setUnlockErr] = useState<string | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -40,7 +47,6 @@ export default function PasteViewPage() {
     const sync = () => { const p = parsePasteFragment(window.location.hash, searchParams); if (p.key) setActiveKey(p.key); setSelectedLines(p.lines); };
     sync(); window.addEventListener('hashchange', sync); return () => window.removeEventListener('hashchange', sync);
   }, [location.hash, searchParams]);
-
   useEffect(() => {
     if (!data.rawServer || data.unlockMode !== 'link') return;
     const key = activeKey || parsePasteFragment(window.location.hash, searchParams).key;
@@ -49,19 +55,23 @@ export default function PasteViewPage() {
     decryptPastePayload(data.rawServer, key).then((dec) => { if (!cancelled) { data.setContent(dec.content); data.setName(dec.name); data.setUnlockMode('none'); setUnlockErr(null); } }).catch(() => { if (!cancelled) setUnlockErr('Invalid decryption key.'); });
     return () => { cancelled = true; };
   }, [data.rawServer, data.unlockMode, activeKey, searchParams]);
-
   useEffect(() => (!id ? undefined : listenBroadcast((m) => { if (m?.type === 'paste_touched' && m.id === id && m.expiresAt) data.setExpiresAt(m.expiresAt); })), [id]);
 
   const highlight = useMemo(() => highlightPaste(data.content, langOverride), [data.content, langOverride]);
   const isMd = Boolean(data.content) && (langOverride === 'markdown' || (langOverride === 'auto' && highlight.detectedLang === 'markdown') || /\.(md|markdown)$/i.test(data.name.trim()));
   const mdHtml = useMemo(() => (mdPreview && data.content ? renderSafeMarkdown(data.content) : ''), [mdPreview, data.content]);
+  const copyContent = () => navigator.clipboard?.writeText(data.content).then(() => addNotification('Code copied'), () => addNotification('Could not copy'));
+  const openRaw = () => {
+    if (data.rawServer || data.burnAfterRead || import.meta.env.VITE_DEMO_MODE === '1') window.open(URL.createObjectURL(new Blob([data.content], { type: 'text/plain;charset=utf-8' })), '_blank', 'noopener,noreferrer');
+    else if (id) window.open(`/raw/${encodeURIComponent(id)}`, '_blank', 'noopener,noreferrer');
+  };
+  useViewerShortcuts({ onNew: () => navigate('/'), onCopy: copyContent, onRaw: openRaw, onToggleWrap: () => setWordWrap((v) => !v), onOpenSearch: () => search.setOpen(true), onToggleTheme: toggleTheme, onToggleShortcuts: () => setShortcutsOpen((v) => !v) }, data.unlockMode === 'none');
 
   const handleUnlock = () => {
     if (!data.rawServer) return;
     if (data.unlockMode === 'link') { setActiveKey(unlockInput.trim()); return; }
     decryptPasteWithPassword(data.rawServer, unlockInput).then((dec) => { data.setContent(dec.content); data.setName(dec.name); data.setUnlockMode('none'); setUnlockErr(null); }).catch(() => setUnlockErr('Wrong passphrase.'));
   };
-
   const handleStatePatch = async (patch: { visibility?: PasteVisibility; ttl?: PasteTtlOption }) => {
     if (!id || stateBusy || !data.canManageState) return;
     setStateBusy(true);
@@ -77,11 +87,13 @@ export default function PasteViewPage() {
   };
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const activeRange = search.activeLine ? { start: search.activeLine, end: search.activeLine } : selectedLines;
   return (
     <div style={{ minHeight: '100vh', height: '100vh', width: '100vw', background: '#1e1e1e', display: 'flex', flexDirection: 'column' }}>
-      <PasteHeader name={data.name} content={data.content} visibility={data.visibility} isEncrypted={Boolean(data.rawServer)} permanent={data.permanent} burnAfterRead={data.burnAfterRead} burned={data.burned} unopenedBurnPreview={data.unopened} timeLeftLabel={timeLeftLabel} needsUnlock={data.unlockMode !== 'none'} langOverride={langOverride} detectedLang={highlight.detectedLang} isMarkdownCapable={isMd} markdownPreview={mdPreview} wordWrap={wordWrap} canManageState={data.canManageState} showStateBar={showStateBar} stateName={data.stateName} stateTtl={data.stateTtl} stateBusy={stateBusy} onLangChange={(l) => { setLangOverride(l); if (l !== 'markdown' && l !== 'auto') setMdPreview(false); }} onToggleMarkdown={() => setMdPreview((v) => !v)} onToggleWrap={() => setWordWrap((v) => !v)} onCopy={() => navigator.clipboard?.writeText(data.content).then(() => addNotification('Code copied'), () => addNotification('Could not copy'))} onOpenRaw={() => { if (data.rawServer || data.burnAfterRead || import.meta.env.VITE_DEMO_MODE === '1') window.open(URL.createObjectURL(new Blob([data.content], { type: 'text/plain;charset=utf-8' })), '_blank', 'noopener,noreferrer'); else if (id) window.open(`/raw/${encodeURIComponent(id)}`, '_blank', 'noopener,noreferrer'); }} onDownload={() => downloadPasteFile(data.content, data.name, id || 'paste', highlight.detectedLang)} onOpenQr={() => setQrOpen(true)} onClone={() => id && navigate(`/clone/${encodeURIComponent(id)}`, { state: { clonedContent: data.content, clonedName: data.name } })} onToggleStateBar={() => setShowStateBar((v) => !v)} onNew={() => navigate('/')} onStateNameChange={data.setStateName} onStatePatch={(p) => void handleStatePatch(p)} />
-      {data.unlockMode !== 'none' ? <PasteUnlockPrompt mode={data.unlockMode} value={unlockInput} error={unlockErr} onChange={setUnlockInput} onSubmit={handleUnlock} /> : mdPreview ? <div style={{ width: '100vw', flex: 1, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}><div className="cb-md" dangerouslySetInnerHTML={{ __html: mdHtml }} /></div> : <PasteCodeView highlight={highlight} showImports={showImports} selectedLines={selectedLines} wordWrap={wordWrap} onExpandImports={() => setShowImports(true)} onCollapseImports={() => setShowImports(false)} onLineClick={(ln, sh) => { if (!id) return; const nr = sh && selectedLines ? { start: Math.min(selectedLines.start, ln), end: Math.max(selectedLines.start, ln) } : { start: ln, end: ln }; setSelectedLines(nr); const t = buildPasteTarget(id, { key: activeKey, lines: nr }); if (import.meta.env.VITE_DEMO_MODE === '1') navigate(t.routePath, { replace: true, state: location.state }); else window.history.replaceState(window.history.state, '', t.routePath); }} />}
+      <PasteHeader name={data.name} content={data.content} visibility={data.visibility} isEncrypted={Boolean(data.rawServer)} permanent={data.permanent} burnAfterRead={data.burnAfterRead} burned={data.burned} unopenedBurnPreview={data.unopened} timeLeftLabel={timeLeftLabel} needsUnlock={data.unlockMode !== 'none'} langOverride={langOverride} detectedLang={highlight.detectedLang} isMarkdownCapable={isMd} markdownPreview={mdPreview} wordWrap={wordWrap} canManageState={data.canManageState} showStateBar={showStateBar} stateName={data.stateName} stateTtl={data.stateTtl} stateBusy={stateBusy} theme={theme} searchOpen={search.open} searchQuery={search.query} searchMatchCount={search.matchingLines.length} searchActiveIndex={search.activeIndex} onLangChange={(l) => { setLangOverride(l); if (l !== 'markdown' && l !== 'auto') setMdPreview(false); }} onToggleMarkdown={() => setMdPreview((v) => !v)} onToggleWrap={() => setWordWrap((v) => !v)} onToggleTheme={toggleTheme} onToggleSearch={() => search.setOpen((v) => !v)} onSearchQueryChange={search.setQuery} onSearchNext={search.next} onSearchPrev={search.prev} onOpenShortcuts={() => setShortcutsOpen(true)} onCopy={copyContent} onOpenRaw={openRaw} onDownload={() => downloadPasteFile(data.content, data.name, id || 'paste', highlight.detectedLang)} onOpenQr={() => setQrOpen(true)} onClone={() => id && navigate(`/clone/${encodeURIComponent(id)}`, { state: { clonedContent: data.content, clonedName: data.name } })} onToggleStateBar={() => setShowStateBar((v) => !v)} onNew={() => navigate('/')} onStateNameChange={data.setStateName} onStatePatch={(p) => void handleStatePatch(p)} />
+      {data.unlockMode !== 'none' ? <PasteUnlockPrompt mode={data.unlockMode} value={unlockInput} error={unlockErr} onChange={setUnlockInput} onSubmit={handleUnlock} /> : mdPreview ? <div style={{ width: '100vw', flex: 1, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}><div className="cb-md" dangerouslySetInnerHTML={{ __html: mdHtml }} /></div> : <PasteCodeView highlight={highlight} showImports={showImports} selectedLines={activeRange} wordWrap={wordWrap} onExpandImports={() => setShowImports(true)} onCollapseImports={() => setShowImports(false)} onLineClick={(ln, sh) => { if (!id) return; const nr = sh && selectedLines ? { start: Math.min(selectedLines.start, ln), end: Math.max(selectedLines.start, ln) } : { start: ln, end: ln }; setSelectedLines(nr); const t = buildPasteTarget(id, { key: activeKey, lines: nr }); if (import.meta.env.VITE_DEMO_MODE === '1') navigate(t.routePath, { replace: true, state: location.state }); else window.history.replaceState(window.history.state, '', t.routePath); }} />}
       <ShareQrModal open={qrOpen} url={shareUrl} onClose={() => setQrOpen(false)} onCopyUrl={() => navigator.clipboard?.writeText(shareUrl).then(() => addNotification('Link copied'), () => addNotification('Could not copy'))} />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <footer style={{ flexShrink: 0, textAlign: 'center', color: '#aaa', fontSize: 12, padding: '6px 0' }}><a style={{ color: 'inherit' }} href={`${import.meta.env.BASE_URL}about.html`}>Cleanbin</a>{' · '}<button type="button" onClick={() => navigate('/')} style={{ border: 0, background: 'none', color: '#92ebc3', cursor: 'pointer', font: 'inherit', padding: 0 }}>Create a temporary paste</button></footer>
     </div>
   );

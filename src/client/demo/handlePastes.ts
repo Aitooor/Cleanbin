@@ -1,4 +1,5 @@
 import type { PasteFilterRule, PasteTtlOption, PasteVisibility } from '../../shared/types';
+import { isValidCustomSlug, normalizeCustomSlug } from '../../shared/validation';
 import { decoratePaste, filterPastesList } from './pastesFilter';
 import { type DemoPaste, demoState, estimateCompressedBytes, jsonResponse, parseJson, randomShortId } from './state';
 
@@ -34,10 +35,16 @@ export async function handleDemoPastes(url: URL, method: string, init?: RequestI
     const burnAfterRead = !permanent && (body.burnAfterRead === true || ttl === 'burn');
     if (!content.trim()) return jsonResponse({ message: 'Content cannot be empty' }, 400);
     if (permanent && !name) return jsonResponse({ message: 'Name is required for permanent pastes.' }, 400);
+    const slug = normalizeCustomSlug(body.slug);
+    if (slug) {
+      if (!demoState.currentUser) return jsonResponse({ message: 'Sign in to use custom links.' }, 401);
+      if (!isValidCustomSlug(slug)) return jsonResponse({ message: 'Custom link must be 3-48 lowercase chars (a-z, 0-9, -, _) and not reserved.' }, 400);
+      if (demoState.pastes.has(slug)) return jsonResponse({ message: 'This custom link is already taken.' }, 409);
+    }
     const qe = checkDemoCreateQuota(content, visibility);
     if (qe) return jsonResponse({ message: qe }, 403);
-    let id = randomShortId();
-    while (demoState.pastes.has(id)) id = randomShortId();
+    let id = slug || randomShortId();
+    if (!slug) while (demoState.pastes.has(id)) id = randomShortId();
     const ttlMs = ttl === '1h' ? 3_600_000 : ttl === '24h' ? 86_400_000 : ttl === '7d' || burnAfterRead ? 7 * 86_400_000 : 30 * 86_400_000;
     const nowIso = new Date().toISOString();
     const rec: DemoPaste = { id, name, content, permanent, visibility, burnAfterRead, createdAt: nowIso, updatedAt: nowIso, ...(permanent ? {} : { expiresAt: new Date(Date.now() + ttlMs).toISOString() }), owner: demoState.currentUser ? demoState.currentUser.email : null, sharedWith: [], version: 1 };

@@ -19,6 +19,9 @@ export async function handleDemoSettings(path: string, method: string, init?: Re
   if (path === '/api/health' && method === 'GET') {
     return jsonResponse({ status: 'ok', database: 'ok', uptimeSec: 0 });
   }
+  if (path === '/api/openapi.json' && method === 'GET') {
+    return jsonResponse({ openapi: '3.1.0', info: { title: 'Cleanbin API', version: '2.6.0' }, paths: { '/api/health': {}, '/raw': {}, '/api/paste': {} } });
+  }
   if (path === '/api/settings' && method === 'GET') {
     if (demoState.currentUser?.role === 'admin') return jsonResponse(adminSettingsPayload());
     return jsonResponse({ registrationMode: demoState.registrationMode, requireEmailVerification: demoState.requireEmailVerification });

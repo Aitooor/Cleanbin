@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { PasteTtlOption } from '../../shared/types.js';
-import { isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeEmail } from '../../shared/validation.js';
+import { isValidCustomSlug, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeCustomSlug, normalizeEmail } from '../../shared/validation.js';
 import { getConfig } from '../config.js';
 import { getOptionalActiveSession, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
@@ -27,9 +27,15 @@ pasteRoutes.post('/api/raw', createLimiter, rawBody1Mb, handleCliRawUpload);
 pasteRoutes.post('/api/paste', createLimiter, jsonBody1Mb, async (c) => {
   const session = await getOptionalActiveSession(c);
   if (hasExplicitBearerHeader(c) && !session) return c.json({ message: 'Invalid or revoked API token' }, 401);
-  const { content, name, permanent: bodyPerm, ttl: bodyTtl, burnAfterRead: bodyBurn, visibility: bodyVis } = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+  const { content, name, permanent: bodyPerm, ttl: bodyTtl, burnAfterRead: bodyBurn, visibility: bodyVis, slug: bodySlug } = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   if (typeof content !== 'string' || !content) return c.json({ message: 'Content is required' }, 400);
   if (content.length > MAX_PASTE_CONTENT_LENGTH) return c.json({ message: 'Paste content is too large' }, 413);
+  const slug = normalizeCustomSlug(bodySlug);
+  if (slug) {
+    if (!session) return c.json({ message: 'Sign in to use custom links.' }, 401);
+    if (!isValidCustomSlug(slug)) return c.json({ message: 'Custom link must be 3-48 lowercase chars (a-z, 0-9, -, _) and not reserved.' }, 400);
+    if (await getPasteMetadata(slug)) return c.json({ message: 'This custom link is already taken.' }, 409);
+  }
   const ttlOption = typeof bodyTtl === 'string' && VALID_TTL_OPTIONS.has(bodyTtl as PasteTtlOption) ? (bodyTtl as PasteTtlOption) : undefined;
   if (bodyVis !== undefined && !parseVisibility(bodyVis)) return c.json({ message: 'visibility must be "public" or "private"' }, 400);
   const visibility = parseVisibility(bodyVis) ?? 'public';
@@ -42,7 +48,7 @@ pasteRoutes.post('/api/paste', createLimiter, jsonBody1Mb, async (c) => {
   const owner = session ? normalizeEmail(session.email) : null;
   const qe = await checkQuotaBeforeCreate(owner, session?.role ?? null, content, visibility);
   if (qe) return c.json({ message: qe, error: qe }, 403);
-  const id = crypto.randomUUID();
+  const id = slug || crypto.randomUUID();
   const created = await createPaste(id, content, trimmedName, permanent, owner, { ttl: ttlOption, burnAfterRead, visibility });
   try { addPasteToCache(created); } catch { invalidateCache(); }
   return c.json({ id, burnAfterRead, visibility }, 201);

@@ -1,4 +1,8 @@
 export const PASTE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+export const CUSTOM_SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{2,47}$/;
+export const RESERVED_SLUGS = new Set([
+  'api', 'raw', 'login', 'setup', 'dashboard', 'clone', 'assets', 'about', 'health', 'openapi',
+]);
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MAX_PASTE_CONTENT_LENGTH = 1_000_000;
 export const MAX_PASTE_NAME_LENGTH = 240;
@@ -9,6 +13,14 @@ const NESTED_QUANTIFIER_PATTERN = /(\([^()]*[+*?}][^()]*\))\s*(?:[+*?]|\{\d+,?\d
 
 export function isValidPasteId(id: unknown): id is string {
   return typeof id === 'string' && PASTE_ID_PATTERN.test(id);
+}
+
+export function normalizeCustomSlug(raw: unknown): string {
+  return typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+}
+
+export function isValidCustomSlug(slug: string): boolean {
+  return CUSTOM_SLUG_PATTERN.test(slug) && !RESERVED_SLUGS.has(slug);
 }
 
 export function isValidEmail(email: unknown): email is string {

@@ -4,6 +4,7 @@ import type { PasteTtlOption, PasteVisibility } from '../../shared/types';
 import { useNotification } from '../components/NotificationProvider';
 import { useFileDrop } from '../hooks/useFileDrop';
 import { useSession } from '../hooks/useSession';
+import { useTheme } from '../hooks/useTheme';
 import { postBroadcast } from '../utils/broadcast';
 import { encryptPastePayload } from '../utils/e2ee';
 import { encryptPasteWithPassword } from '../utils/e2eePassword';
@@ -18,11 +19,12 @@ export default function EditorPage({ cloneMode = false }: { cloneMode?: boolean 
   const { id: cloneId } = useParams<{ id: string }>();
   const { authenticated: isLoggedIn } = useSession();
   const { addNotification } = useNotification();
+  const { theme, toggleTheme } = useTheme();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   const [content, setContent] = useState('');
   const [name, setName] = useState('');
+  const [customSlug, setCustomSlug] = useState('');
   const [ttl, setTtl] = useState<PasteTtlOption>('30d');
   const [visibility, setVisibility] = useState<PasteVisibility>('public');
   const [encryptionMode, setEncryptionMode] = useState<EncryptionMode>('none');
@@ -53,9 +55,7 @@ export default function EditorPage({ cloneMode = false }: { cloneMode?: boolean 
     if (encryptionMode === 'password' && !encryptionPassword) { addNotification('Enter a passphrase for password E2EE.'); return; }
     setSaving(true);
     try {
-      let payloadContent = content;
-      let payloadName = name;
-      let keyB64Url: string | null = null;
+      let payloadContent = content; let payloadName = name; let keyB64Url: string | null = null;
       if (encryptionMode === 'link') {
         const enc = await encryptPastePayload({ name: name.trim(), content });
         payloadContent = enc.payload; payloadName = isPermanent ? 'Encrypted paste' : ''; keyB64Url = enc.keyB64Url;
@@ -63,7 +63,7 @@ export default function EditorPage({ cloneMode = false }: { cloneMode?: boolean 
         payloadContent = await encryptPasteWithPassword({ name: name.trim(), content }, encryptionPassword);
         payloadName = isPermanent ? 'Encrypted paste' : '';
       }
-      const res = await fetch('/api/paste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName, permanent: isPermanent, ttl, burnAfterRead: isBurn, visibility: isPrivate ? 'private' : 'public' }) });
+      const res = await fetch('/api/paste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: payloadContent, name: payloadName, permanent: isPermanent, ttl, burnAfterRead: isBurn, visibility: isPrivate ? 'private' : 'public', ...(isLoggedIn && customSlug.trim() ? { slug: customSlug.trim() } : {}) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { addNotification(data.message || 'Failed to save paste.'); return; }
       const target = buildPasteTarget(data.id, { key: keyB64Url });
@@ -78,7 +78,7 @@ export default function EditorPage({ cloneMode = false }: { cloneMode?: boolean 
       navigate(target.routePath);
     } catch { addNotification('Failed to encrypt or save paste.'); }
     finally { setSaving(false); }
-  }, [saving, isPermanent, isPrivate, isBurn, encryptionMode, encryptionPassword, name, content, ttl, addNotification, navigate]);
+  }, [saving, isPermanent, isPrivate, isBurn, isLoggedIn, customSlug, encryptionMode, encryptionPassword, name, content, ttl, addNotification, navigate]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void handleSave(); } };
@@ -93,7 +93,7 @@ export default function EditorPage({ cloneMode = false }: { cloneMode?: boolean 
         <input type="text" className="editor-name-input" placeholder={isPermanent ? 'Enter name (required for permanent)' : 'Enter name (optional)'} value={name} onChange={(e) => setName(e.target.value)} style={{ marginBottom: 4, padding: 10, borderRadius: 4, border: '1px solid #333', backgroundColor: '#1e1e1e', color: '#e0e0e0', fontFamily: 'monospace' }} />
         <p className="editor-name-hint">In name: use <code>&lt;br&gt;</code> for line breaks and <code>&lt;hr&gt;</code> for a horizontal line · drop a text/code file to import.</p>
         <textarea ref={textareaRef} value={content} onChange={(e) => setContent(e.target.value)} onKeyDown={(e) => applyTabIndent(e, content, setContent, textareaRef)} placeholder="Write your paste here (or drag & drop a file)..." className="editor-textarea" style={{ flex: 1, width: '100%', backgroundColor: '#1e1e1e', color: '#e0e0e0', border: 'none', padding: 10, fontFamily: 'monospace', resize: 'none', overflowY: 'auto' }} />
-        <EditorToolbar isLoggedIn={isLoggedIn} isPermanent={isPermanent} isPrivate={isPrivate} isBurn={isBurn} encryptionMode={encryptionMode} encryptionPassword={encryptionPassword} ttl={ttl} hasContent={Boolean(content)} saving={saving} onNavigateDashboard={() => navigate('/dashboard')} onNavigateLogin={() => navigate('/login')} onEncryptionModeChange={setEncryptionMode} onPasswordChange={setEncryptionPassword} onToggleVisibility={() => setVisibility((v) => (v === 'private' ? 'public' : 'private'))} onTtlChange={setTtl} onImportClick={() => fileInputRef.current?.click()} onClear={() => setContent('')} onSave={() => void handleSave()} />
+        <EditorToolbar isLoggedIn={isLoggedIn} isPermanent={isPermanent} isPrivate={isPrivate} isBurn={isBurn} encryptionMode={encryptionMode} encryptionPassword={encryptionPassword} customSlug={customSlug} theme={theme} ttl={ttl} hasContent={Boolean(content)} saving={saving} onNavigateDashboard={() => navigate('/dashboard')} onNavigateLogin={() => navigate('/login')} onEncryptionModeChange={setEncryptionMode} onPasswordChange={setEncryptionPassword} onSlugChange={setCustomSlug} onToggleTheme={toggleTheme} onToggleVisibility={() => setVisibility((v) => (v === 'private' ? 'public' : 'private'))} onTtlChange={setTtl} onImportClick={() => fileInputRef.current?.click()} onClear={() => setContent('')} onSave={() => void handleSave()} />
       </div>
     </div>
   );

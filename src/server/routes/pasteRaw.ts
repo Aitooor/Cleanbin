@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Context } from 'hono';
 import type { PasteTtlOption } from '../../shared/types.js';
-import { isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeEmail } from '../../shared/validation.js';
+import { isValidCustomSlug, isValidPasteId, MAX_PASTE_CONTENT_LENGTH, MAX_PASTE_NAME_LENGTH, normalizeCustomSlug, normalizeEmail } from '../../shared/validation.js';
 import { getOptionalActiveSession } from '../middleware/auth.js';
 import { resolveOrigin } from '../services/auth.js';
 import { canView } from '../services/pasteAccess.js';
@@ -35,10 +35,16 @@ export async function handleCliRawUpload(c: Context): Promise<Response> {
   if (permanent && !trimmedName) trimmedName = `cli-${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
   trimmedName = trimmedName.slice(0, MAX_PASTE_NAME_LENGTH);
 
+  const slug = normalizeCustomSlug(c.req.header('x-slug') || c.req.query('slug'));
+  if (slug) {
+    if (!session) return c.text('Authentication required for custom links (Authorization: Bearer cb_...)\n', 401);
+    if (!isValidCustomSlug(slug)) return c.text('Invalid custom link (3-48 lowercase chars: a-z, 0-9, -, _)\n', 400);
+    if (await getPasteMetadata(slug)) return c.text('This custom link is already taken\n', 409);
+  }
   const quotaError = await checkQuotaBeforeCreate(owner, session?.role ?? null, content, visibility);
   if (quotaError) return c.text(`${quotaError}\n`, 403);
 
-  const id = crypto.randomUUID();
+  const id = slug || crypto.randomUUID();
   const created = await createPaste(id, content, trimmedName, permanent, owner, { ttl: ttlOption, burnAfterRead: !permanent && ttlOption === 'burn', visibility });
   try { addPasteToCache(created); } catch { invalidateCache(); }
   c.header('Content-Type', 'text/plain; charset=utf-8');
