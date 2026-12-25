@@ -72,7 +72,8 @@ jobs:
           export ADMIN_PASSWORD="StrongAdminPassword!"
           export COOKIE_SECURE=0
           export PORT=4190
+          cp scripts/e2e.mjs "$RUNNER_TEMP/e2e/"
           node dist/server/server/index.js &
           SERVER_PID=$!
           trap "kill $SERVER_PID || true" EXIT
-          NODE_PATH="$RUNNER_TEMP/e2e/node_modules" E2E_BASE_URL="http://127.0.0.1:4190" node scripts/e2e.mjs
+          E2E_BASE_URL="http://127.0.0.1:4190" node "$RUNNER_TEMP/e2e/e2e.mjs"
