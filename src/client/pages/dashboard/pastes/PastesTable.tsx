@@ -38,7 +38,15 @@ export function PastesTable(p: PastesTableProps) {
           {p.items.map((row) => (
             <tr key={row.id}>
               <td><input type="checkbox" className="cb-checkbox" checked={p.selectedIds.has(row.id)} onChange={() => p.onToggleOne(row.id)} aria-label={`Select ${row.name || row.id}`} /></td>
-              <td>{p.presence[row.id]?.length ? <span className="cb-presence-dot" title={`Editing now: ${p.presence[row.id].join(', ')}`} /> : null}<span className="cb-truncate">{row.name || 'untitled'}</span></td>
+              <td>
+                {p.presence[row.id]?.length ? <span className="cb-presence-dot" title={`Editing now: ${p.presence[row.id].join(', ')}`} /> : null}
+                <span className="cb-truncate">{row.name || 'untitled'}</span>
+                {row.tags && row.tags.length > 0 && (
+                  <span style={{ display: 'inline-flex', gap: 4, marginLeft: 6, flexWrap: 'wrap' }}>
+                    {row.tags.map((t) => <span key={t} className="cb-tag" style={{ fontSize: 10 }}>#{t}</span>)}
+                  </span>
+                )}
+              </td>
               <td style={{ color: row.mine ? '#e0e0e0' : '#666' }}>{row.mine ? 'you' : row.owner || 'anon'}</td>
               <td><button type="button" className="cb-id-btn" title={`Copy ${row.id}`} onClick={() => p.onCopy(row.id, 'UUID copied')}>{row.id.slice(0, 8)}</button></td>
               <td>

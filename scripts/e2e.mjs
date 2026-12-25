@@ -50,8 +50,12 @@ async function run() {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
 
-    // Create a password-encrypted paste
+    // Editor status footer & optional Markdown preview
     await page.fill('.editor-textarea', 'hello playwright e2e\nneedle line here\nend line');
+    await page.waitForSelector('text=3 lines');
+    await page.click('button[aria-label="Toggle markdown preview"]');
+    await page.waitForSelector('.cb-md');
+    await page.click('button[aria-label="Toggle markdown preview"]');
     await page.selectOption('select[aria-label="Encryption mode"]', 'password');
     await page.fill('input[aria-label="Encryption passphrase"]', 'E2eSecretPass!');
     await page.click('button[title="Save (Ctrl+S)"]');
@@ -85,10 +89,14 @@ async function run() {
     await page.waitForSelector('text=Keyboard shortcuts');
     await page.click('div[role="dialog"] button:has-text("Close")');
 
-    // Theme toggle
+    // Theme toggle uses native CSS variables (no filter invert hack)
     await page.click('button[aria-label="Toggle theme"]');
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    assert.equal(theme, 'light', 'Theme toggle should switch to light');
+    const themeCheck = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      filter: getComputedStyle(document.querySelector('#root > div')).filter,
+    }));
+    assert.equal(themeCheck.theme, 'light', 'Theme toggle should switch to light');
+    assert.equal(themeCheck.filter, 'none', 'Light theme must not use CSS filter inversion');
 
     console.log('E2E checks passed!');
   } finally {

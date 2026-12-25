@@ -23,3 +23,4 @@ export {
   getUserPasteUsage,
   getUserVisibilityCounts,
 } from './pastes/queries.js';
+export { getPasteRevision, listPasteRevisions } from './pastes/revisions.js';

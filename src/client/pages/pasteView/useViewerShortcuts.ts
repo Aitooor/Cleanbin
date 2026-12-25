@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 interface ViewerShortcutHandlers {
   onNew: () => void;
+  onEdit?: () => void;
   onCopy: () => void;
   onRaw: () => void;
   onToggleWrap: () => void;
@@ -18,6 +19,7 @@ export function useViewerShortcuts(h: ViewerShortcutHandlers, enabled: boolean):
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'n') { e.preventDefault(); h.onNew(); }
+      else if (e.key === 'e' && h.onEdit) { e.preventDefault(); h.onEdit(); }
       else if (e.key === 'c') { e.preventDefault(); h.onCopy(); }
       else if (e.key === 'r') { e.preventDefault(); h.onRaw(); }
       else if (e.key === 'w') { e.preventDefault(); h.onToggleWrap(); }

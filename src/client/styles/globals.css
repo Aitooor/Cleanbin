@@ -1,5 +1,7 @@
-/* Original globals.css from Next.js Cleanbin — kept intact so /, /:id, /login,
-   and /setup preserve the exact original UI/UX pixel for pixel. */
+@import './themeVars.css';
+
+/* Original globals.css from Next.js Cleanbin — dark mode stays pixel-for-pixel identical;
+   light mode uses native CSS variables from themeVars.css without filter inversion. */
 * {
   margin: 0;
   padding: 0;
@@ -9,14 +11,19 @@
 html,
 body {
   color-scheme: dark;
-  background-color: #1e1e1e !important;
-  color: #e0e0e0;
+  background-color: var(--cb-bg) !important;
+  color: var(--cb-text);
   margin: 0;
   padding: 0;
   height: 100%;
   width: 100%;
   overflow-x: hidden;
-  scrollbar-color: #383838 #1e1e1e;
+  scrollbar-color: var(--cb-scroll-thumb) var(--cb-bg);
+}
+
+html[data-theme='light'],
+html[data-theme='light'] body {
+  color-scheme: light;
 }
 
 body {
@@ -27,7 +34,7 @@ body {
 }
 
 a {
-  color: #1e88e5;
+  color: var(--cb-accent);
   text-decoration: none;
 }
 
@@ -36,7 +43,7 @@ a:hover {
 }
 
 button {
-  background-color: #1e88e5;
+  background-color: var(--cb-accent);
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -46,19 +53,19 @@ button {
 }
 
 button:hover {
-  background-color: #1565c0;
+  background-color: var(--cb-accent-hover);
 }
 
 .login-secondary-button:hover {
-  background-color: #2a2a2a !important;
+  background-color: var(--cb-surface-hover) !important;
 }
 
 input,
 textarea,
 select {
-  background-color: #1e1e1e;
-  color: #e0e0e0;
-  border: 1px solid #333;
+  background-color: var(--cb-bg);
+  color: var(--cb-text);
+  border: 1px solid var(--cb-border);
   border-radius: 4px;
   padding: 10px;
   width: 100%;
@@ -68,7 +75,7 @@ select {
 input:focus,
 textarea:focus {
   outline: none;
-  border-color: #1e88e5;
+  border-color: var(--cb-accent);
 }
 
 h1,
@@ -77,7 +84,7 @@ h3,
 h4,
 h5,
 h6 {
-  color: #ffffff;
+  color: var(--cb-text-strong);
   margin-bottom: 15px;
 }
 
@@ -86,19 +93,7 @@ p {
 }
 
 .main-container {
-  background-color: #1e1e1e !important;
-}
-
-/* Editor name hint: exact original mobile-first rules */
-html[data-theme='light'],
-html[data-theme='light'] body {
-  color-scheme: light;
-  background-color: #f5f6f8 !important;
-  color: #1a1d21 !important;
-}
-
-html[data-theme='light'] #root > div {
-  filter: invert(0.92) hue-rotate(180deg);
+  background-color: var(--cb-bg) !important;
 }
 
 .editor-name-hint {
@@ -106,31 +101,20 @@ html[data-theme='light'] #root > div {
   margin-bottom: 6px;
   font-size: 11px;
   line-height: 1.5;
-  color: #666;
+  color: var(--cb-text-faint);
   word-break: break-word;
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
 .editor-name-hint code {
-  background: #2a2a2a;
+  background: var(--cb-code-bg);
   padding: 1px 4px;
   border-radius: 4px;
 }
 
 @media (min-width: 37.5rem) {
-  html[data-theme='light'],
-html[data-theme='light'] body {
-  color-scheme: light;
-  background-color: #f5f6f8 !important;
-  color: #1a1d21 !important;
-}
-
-html[data-theme='light'] #root > div {
-  filter: invert(0.92) hue-rotate(180deg);
-}
-
-.editor-name-hint {
+  .editor-name-hint {
     margin-bottom: 10px;
     font-size: 12px;
   }
@@ -139,11 +123,10 @@ html[data-theme='light'] #root > div {
   }
 }
 
-/* Editor buttons: exact original mobile-first & top-right desktop placement */
 .editor-buttons {
   display: flex;
   gap: 10px;
-  background-color: #1e1e1e;
+  background-color: var(--cb-bg);
   padding: 5px;
   border-radius: 8px;
   align-items: center;

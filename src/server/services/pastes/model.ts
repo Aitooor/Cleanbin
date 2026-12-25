@@ -13,6 +13,7 @@ export interface PasteRow {
   raw_bytes?: number | string;
   stored_bytes?: number | string;
   is_private?: number | string;
+  tags?: string;
   created_at: number | string;
   updated_at: number | string;
   expires_at: number | string | null;
@@ -27,6 +28,7 @@ export interface PasteMetadata {
   permanent: boolean;
   burnAfterRead: boolean;
   visibility: PasteVisibility;
+  tags: string[];
   rawBytes: number;
   storedBytes: number;
   createdAt: string;
@@ -37,8 +39,8 @@ export interface PasteMetadata {
   version: number;
 }
 
-export interface CreatePasteOptions { ttl?: PasteTtlOption; visibility?: PasteVisibility; burnAfterRead?: boolean; sharedWith?: string[]; }
-export interface UpdatePastePatch { name?: string; content?: string; owner?: string | null; sharedWith?: string[]; expectedVersion?: number; }
+export interface CreatePasteOptions { ttl?: PasteTtlOption; visibility?: PasteVisibility; tags?: string[]; burnAfterRead?: boolean; sharedWith?: string[]; }
+export interface UpdatePastePatch { name?: string; content?: string; tags?: string[]; owner?: string | null; sharedWith?: string[]; expectedVersion?: number; }
 export type UpdatePasteResult = { status: 'ok'; paste: PasteRecord } | { status: 'not_found' } | { status: 'conflict'; paste: PasteRecord };
 export interface PasteStatePatch { visibility?: PasteVisibility; ttl?: PasteTtlOption; owner?: string | null; }
 export type PasteStateResult = { status: 'ok'; paste: PasteRecord } | { status: 'not_found' } | { status: 'invalid'; message: string };
@@ -61,6 +63,11 @@ export function parseSharedWith(raw: string | null | undefined): string[] {
   } catch { return []; }
 }
 
+export function parseTags(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try { const p = JSON.parse(raw); return Array.isArray(p) ? p.map(String).filter(Boolean).slice(0, 5) : []; } catch { return []; }
+}
+
 export function isRowExpired(row: Pick<PasteRow, 'permanent' | 'expires_at'>, nowMs = Date.now()): boolean {
   if (Number(row.permanent) === 1 || row.expires_at === null || row.expires_at === undefined) return false;
   const exp = Number(row.expires_at);
@@ -79,6 +86,7 @@ export async function decodeRow(row: PasteRow): Promise<PasteRecord> {
     name: row.name || (typeof legacy.name === 'string' ? legacy.name : ''),
     permanent,
     visibility: Number(row.is_private ?? 0) === 1 ? 'private' : 'public',
+    tags: parseTags(row.tags),
     burnAfterRead: Number(row.burn_after_read ?? 0) === 1 || legacy.burnAfterRead === true,
     slidingTtl: row.sliding_ttl !== undefined ? Number(row.sliding_ttl) !== 0 && legacy.slidingTtl !== false : legacy.slidingTtl !== false,
     createdAt: new Date(createdAtMs).toISOString(),

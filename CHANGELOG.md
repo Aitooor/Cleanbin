@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.0 — 2026-12-25
+
+- Added in-place editing (`/edit/:id`, shortcut `e` in viewer) preserving the paste URL/slug and showing an `Edited · vN` indicator.
+- Added compressed revision history (up to 5 previous Brotli snapshots in `paste_revisions`) with automatic pruning and cascading cleanup on delete/expire/burn.
+- Added `GET /api/paste/:id/revisions` and `GET /api/paste/:id/revisions/:version` endpoints and updated OpenAPI 3.1 spec to `2.7.0`.
+- Added minimalist unified diff view at `/diff/:idA` (revision history) and `/diff/:idA/:idB` (compare any two pastes).
+- Added lightweight tags (max 5 per paste) across API, editor, viewer, and dashboard (including `tags` filter field and inline editing).
+- Replaced light-mode CSS filter inversion with native CSS variables (`src/client/styles/themeVars.css`) and GitHub Light syntax highlighting while keeping dark mode pixel-for-pixel identical.
+- Added ultra-discreet editor status footer (line count, size, optional Markdown preview, and tags input for signed-in users).
+- Updated `docs/integrations.md` with one-line CLI helpers supporting custom slugs and tags.
+
 ## 2.6.0 — 2026-12-25
 
 - Added custom slugs (`3-48` chars, `a-z0-9_-`, reserved paths blocked) for authenticated accounts via UI, JSON API (`slug`), and CLI (`X-Slug` / `?slug=`).

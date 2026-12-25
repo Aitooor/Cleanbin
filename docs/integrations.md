@@ -5,20 +5,22 @@ Cleanbin exposes a plain-text CLI endpoint at `POST /raw` and an OpenAPI 3.1 sch
 ## Shell Alias (`bash` / `zsh`)
 
 ```bash
-# Add to ~/.bashrc or ~/.zshrc
+# Add to ~/.bashrc or ~/.zshrc (one-line CLI helper with optional slug & tags)
 export CLEANBIN_URL="https://cleanbin.xyz"
 # Optional: create a personal token in /dashboard/account
 # export CLEANBIN_TOKEN="cb_..."
 
 cb() {
-  local headers=()
-  if [ -n "${CLEANBIN_TOKEN:-}" ]; then
-    headers+=(-H "Authorization: Bearer $CLEANBIN_TOKEN")
+  local slug="${1:-}" tags="${2:-}" headers=()
+  [ -n "${CLEANBIN_TOKEN:-}" ] && headers+=(-H "Authorization: Bearer $CLEANBIN_TOKEN")
+  if [ -n "$tags" ]; then
+    local json
+    json=$(node -e 'const fs=require("fs");console.log(JSON.stringify({content:fs.readFileSync(0,"utf8"),slug:process.argv[1]||undefined,tags:process.argv[2].split(",").filter(Boolean),ttl:"30d"}))' "$slug" "$tags")
+    curl -fsS "${headers[@]}" -H "Content-Type: application/json" -d "$json" "$CLEANBIN_URL/api/paste" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(process.env.CLEANBIN_URL+"/"+d.id)'
+  else
+    [ -n "$slug" ] && headers+=(-H "X-Slug: $slug")
+    curl -fsS "${headers[@]}" --data-binary @- "$CLEANBIN_URL/raw"
   fi
-  if [ -n "${1:-}" ]; then
-    headers+=(-H "X-Slug: $1")
-  fi
-  curl -fsS "${headers[@]}" --data-binary @- "$CLEANBIN_URL/raw"
 }
 ```
 
@@ -27,20 +29,29 @@ Usage:
 ```bash
 git diff | cb
 cat deploy.log | cb deploy-log
+cat notes.md | cb my-notes "ops,deploy"
 ```
 
 ## PowerShell Function (Windows)
 
 ```powershell
-function cb {
-  param([string]$Slug = "")
-  $uri = "https://cleanbin.xyz/raw"
+function Send-Cleanbin {
+  param([string]$Slug = "", [string]$Tags = "")
+  $base = if ($env:CLEANBIN_URL) { $env:CLEANBIN_URL } else { "https://cleanbin.xyz" }
   $headers = @{}
   if ($env:CLEANBIN_TOKEN) { $headers["Authorization"] = "Bearer $env:CLEANBIN_TOKEN" }
-  if ($Slug) { $headers["X-Slug"] = $Slug }
   $body = ($input | Out-String)
-  Invoke-RestMethod -Method Post -Uri $uri -Headers $headers -ContentType "text/plain; charset=utf-8" -Body $body
+  if ($Tags) {
+    $payload = @{ content = $body; ttl = "30d"; tags = ($Tags -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+    if ($Slug) { $payload.slug = $Slug }
+    $res = Invoke-RestMethod -Method Post -Uri "$base/api/paste" -Headers $headers -ContentType "application/json" -Body ($payload | ConvertTo-Json)
+    "$base/$($res.id)"
+  } else {
+    if ($Slug) { $headers["X-Slug"] = $Slug }
+    Invoke-RestMethod -Method Post -Uri "$base/raw" -Headers $headers -ContentType "text/plain; charset=utf-8" -Body $body
+  }
 }
+Set-Alias cb Send-Cleanbin
 ```
 
 ## ShareX Custom Uploader (`.sxcu`)

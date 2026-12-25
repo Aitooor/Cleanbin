@@ -21,6 +21,8 @@ export async function handleDemoPasteById(url: URL, method: string, init?: Reque
     return jsonResponse({ message: 'Action must be "add" or "remove"' }, 400);
   }
   if (/^\/api\/paste\/([^/]+)\/presence$/.test(path)) return jsonResponse({ self: demoState.currentUser?.email ?? '', editors: [] });
+  if (/^\/api\/paste\/([^/]+)\/revisions$/.test(path)) return jsonResponse({ revisions: [] });
+  if (/^\/api\/paste\/([^/]+)\/revisions\/(\d+)$/.test(path)) return jsonResponse({ message: 'Revision not found' }, 404);
   const pasteMatch = path.match(/^\/api\/paste\/([^/]+)$/);
   if (!pasteMatch) return null;
   const id = decodeURIComponent(pasteMatch[1]);
@@ -40,6 +42,7 @@ export async function handleDemoPasteById(url: URL, method: string, init?: Reque
     if (typeof body.version === 'number' && body.version !== item.version) return jsonResponse({ error: 'Conflict', paste: { id: item.id, name: item.name, content: item.content, version: item.version, updatedAt: item.updatedAt } }, 409);
     if (typeof body.name === 'string') item.name = body.name.trim();
     if (typeof body.content === 'string') item.content = body.content;
+    if (Array.isArray(body.tags)) item.tags = body.tags.map(String).slice(0, 5);
     if (body.visibility === 'public' || body.visibility === 'private') item.visibility = body.visibility;
     if (typeof body.ttl === 'string') {
       if (body.ttl === 'permanent') { if (!item.name.trim()) return jsonResponse({ message: 'Name is required for permanent pastes' }, 400); item.permanent = true; item.burnAfterRead = false; delete item.expiresAt; }

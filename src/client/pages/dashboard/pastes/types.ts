@@ -13,6 +13,7 @@ export type EditState = {
   id: string;
   name: string;
   content: string;
+  tags: string;
   visibility: PasteVisibility;
   initialVisibility: PasteVisibility;
   ttlChoice: '' | PasteTtlOption;

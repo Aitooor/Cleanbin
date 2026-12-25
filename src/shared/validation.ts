@@ -1,8 +1,9 @@
 export const PASTE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 export const CUSTOM_SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{2,47}$/;
 export const RESERVED_SLUGS = new Set([
-  'api', 'raw', 'login', 'setup', 'dashboard', 'clone', 'assets', 'about', 'health', 'openapi',
+  'api', 'raw', 'login', 'setup', 'dashboard', 'clone', 'edit', 'diff', 'assets', 'about', 'health', 'openapi',
 ]);
+export const MAX_PASTE_TAGS = 5;
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MAX_PASTE_CONTENT_LENGTH = 1_000_000;
 export const MAX_PASTE_NAME_LENGTH = 240;
@@ -17,6 +18,18 @@ export function isValidPasteId(id: unknown): id is string {
 
 export function normalizeCustomSlug(raw: unknown): string {
   return typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+}
+
+export function normalizeTags(input: unknown): string[] {
+  const rawList = Array.isArray(input) ? input : typeof input === 'string' ? input.split(',') : [];
+  const out: string[] = [];
+  for (const item of rawList) {
+    const clean = String(item ?? '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (!clean || clean.length > 24 || out.includes(clean)) continue;
+    out.push(clean);
+    if (out.length >= MAX_PASTE_TAGS) break;
+  }
+  return out;
 }
 
 export function isValidCustomSlug(slug: string): boolean {

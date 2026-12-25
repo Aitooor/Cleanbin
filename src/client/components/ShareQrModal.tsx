@@ -31,7 +31,7 @@ export function ShareQrModal({ open, url, onClose, onCopyUrl }: ShareQrModalProp
           style={{
             width: '100%',
             fontSize: 12,
-            color: '#a8a8a8',
+            color: 'var(--cb-text-muted)',
             wordBreak: 'break-all',
             textAlign: 'center',
             fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace',

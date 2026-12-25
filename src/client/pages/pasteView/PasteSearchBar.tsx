@@ -11,13 +11,13 @@ interface PasteSearchBarProps {
 }
 
 const iconBtn = {
-  background: '#1e1e1e', color: '#cfcfcf', border: '1px solid #333', borderRadius: 4,
+  background: 'var(--cb-bg)', color: 'var(--cb-text-muted)', border: '1px solid var(--cb-border)', borderRadius: 4,
   padding: '4px 6px', cursor: 'pointer', display: 'flex', alignItems: 'center',
 };
 
 export function PasteSearchBar(p: PasteSearchBarProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', paddingTop: 6, borderTop: '1px solid #2c2c2c' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', paddingTop: 6, borderTop: '1px solid var(--cb-border-soft)' }}>
       <input
         type="search"
         placeholder="Find in paste…"
@@ -29,9 +29,9 @@ export function PasteSearchBar(p: PasteSearchBarProps) {
           if (e.key === 'Escape') p.onClose();
           else if (e.key === 'Enter') (e.shiftKey ? p.onPrev : p.onNext)();
         }}
-        style={{ flex: 1, minWidth: 120, height: 30, marginBottom: 0, padding: '0 8px', background: '#1a1a1a', color: '#e0e0e0', border: '1px solid #333', borderRadius: 4, fontSize: 11, fontFamily: 'monospace' }}
+        style={{ flex: 1, minWidth: 120, height: 30, marginBottom: 0, padding: '0 8px', background: 'var(--cb-bg-alt)', color: 'var(--cb-text)', border: '1px solid var(--cb-border)', borderRadius: 4, fontSize: 11, fontFamily: 'monospace' }}
       />
-      <span style={{ fontSize: 11, color: '#888', minWidth: 44, textAlign: 'center', fontFamily: 'monospace' }}>
+      <span style={{ fontSize: 11, color: 'var(--cb-text-dim)', minWidth: 44, textAlign: 'center', fontFamily: 'monospace' }}>
         {p.query ? (p.matchCount > 0 ? `${p.activeIndex + 1}/${p.matchCount}` : '0/0') : ''}
       </span>
       <button type="button" style={iconBtn} onClick={p.onPrev} disabled={p.matchCount === 0} title="Previous match" aria-label="Previous match"><FiChevronUp size={14} /></button>

@@ -2,7 +2,7 @@ export type PasteTtlOption = '1h' | '24h' | '7d' | '30d' | 'burn' | 'permanent';
 export type PasteVisibility = 'public' | 'private';
 
 export type PasteScope = 'all' | 'mine' | 'shared' | 'anonymous' | 'default';
-export type PasteFilterField = 'any' | 'name' | 'content' | 'id' | 'owner';
+export type PasteFilterField = 'any' | 'name' | 'content' | 'id' | 'owner' | 'tags';
 export type PasteFilterOp = 'contains' | 'exact' | 'starts' | 'regex';
 export type PasteMatchMode = 'AND' | 'OR';
 export type PasteSortField = 'createdAt' | 'name' | 'permanent';
@@ -30,6 +30,7 @@ export interface PasteRecord {
   name: string;
   permanent: boolean;
   visibility?: PasteVisibility;
+  tags?: string[];
   burnAfterRead?: boolean;
   burned?: boolean;
   slidingTtl?: boolean;
@@ -47,6 +48,7 @@ export interface ListedPaste {
   content?: string;
   permanent: boolean;
   visibility?: PasteVisibility;
+  tags?: string[];
   burnAfterRead?: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -65,4 +67,14 @@ export interface PagedResponse<T> {
   limit: number;
   items: T[];
   truncated?: boolean;
+}
+
+export interface PasteRevisionSummary {
+  version: number;
+  name: string;
+  createdAt: string;
+}
+
+export interface PasteRevisionDetail extends PasteRevisionSummary {
+  content: string;
 }

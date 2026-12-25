@@ -2,7 +2,7 @@ export const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'Cleanbin API',
-    version: '2.6.0',
+    version: '2.7.0',
     description: 'REST API for creating, reading, managing, and sharing pastes on Cleanbin.',
     license: { name: 'MIT' },
   },
@@ -54,6 +54,7 @@ export const OPENAPI_SPEC = {
                   content: { type: 'string' },
                   name: { type: 'string' },
                   slug: { type: 'string' },
+                  tags: { type: 'array', items: { type: 'string' }, maxItems: 5 },
                   ttl: { type: 'string', enum: ['1h', '24h', '7d', '30d', 'burn', 'permanent'] },
                   visibility: { type: 'string', enum: ['public', 'private'] },
                   permanent: { type: 'boolean' },
@@ -70,6 +71,12 @@ export const OPENAPI_SPEC = {
       get: { summary: 'Get paste JSON metadata & content', parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': { description: 'Not found' } } },
       patch: { summary: 'Update paste content or lifecycle state', security: [{ bearerAuth: [] }, { cookieAuth: [] }], responses: { '200': { description: 'Updated' }, '403': { description: 'Forbidden' }, '409': { description: 'Version conflict' } } },
       delete: { summary: 'Delete paste', security: [{ bearerAuth: [] }, { cookieAuth: [] }], responses: { '200': { description: 'Deleted' }, '403': { description: 'Forbidden' } } },
+    },
+    '/api/paste/{id}/revisions': {
+      get: { summary: 'List up to 5 previous content revisions', parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': { description: 'Not found' } } },
+    },
+    '/api/paste/{id}/revisions/{version}': {
+      get: { summary: 'Get a specific revision snapshot', parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }, { name: 'version', in: 'path', required: true, schema: { type: 'integer' } }], responses: { '200': { description: 'OK' }, '404': { description: 'Not found' } } },
     },
     '/api/pastes': {
       get: { summary: 'List & search accessible pastes', security: [{ bearerAuth: [] }, { cookieAuth: [] }], responses: { '200': { description: 'Paged list' } } },

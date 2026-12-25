@@ -46,6 +46,7 @@ export function useOpenPasteEdit(isAdmin: boolean, setEditing: React.Dispatch<Re
     const initOwner = paste.owner ?? '';
     setEditing({
       id: paste.id, name: paste.name || '', content: paste.content || '',
+      tags: Array.isArray(paste.tags) ? paste.tags.join(', ') : '',
       visibility: initVis, initialVisibility: initVis, ttlChoice: '',
       currentPermanent: Boolean(paste.permanent), currentBurn: Boolean(paste.burnAfterRead),
       owner: initOwner, initialOwner: initOwner,
@@ -57,6 +58,7 @@ export function useOpenPasteEdit(isAdmin: boolean, setEditing: React.Dispatch<Re
       if (!b) return;
       setEditing((p) => (p && p.id === paste.id ? {
         ...p, name: b.name ?? p.name, content: b.content ?? p.content,
+        tags: Array.isArray(b.tags) ? b.tags.join(', ') : p.tags,
         visibility: b.visibility === 'private' ? 'private' : 'public',
         initialVisibility: b.visibility === 'private' ? 'private' : 'public',
         currentPermanent: Boolean(b.permanent), currentBurn: Boolean(b.burnAfterRead),

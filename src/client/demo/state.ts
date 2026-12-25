@@ -6,6 +6,7 @@ export interface DemoPaste {
   content: string;
   permanent: boolean;
   visibility?: PasteVisibility;
+  tags?: string[];
   burnAfterRead?: boolean;
   createdAt: string;
   updatedAt: string;

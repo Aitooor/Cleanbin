@@ -6,6 +6,7 @@ import { SessionProvider, useSession } from './hooks/useSession';
 import EditorPage from './pages/EditorPage';
 
 const PasteViewPage = lazy(() => import('./pages/PasteViewPage'));
+const DiffPage = lazy(() => import('./pages/DiffPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SetupPage = lazy(() => import('./pages/SetupPage'));
 const OverviewPage = lazy(() => import('./pages/dashboard/OverviewPage'));
@@ -17,14 +18,14 @@ const AccountPage = lazy(() => import('./pages/dashboard/AccountPage'));
 const isDemo = import.meta.env.VITE_DEMO_MODE === '1';
 const DemoBanner = isDemo ? lazy(() => import('./demo/DemoBanner')) : null;
 
-const routeFallback = <div style={{ minHeight: '100vh', background: '#1e1e1e' }} />;
+const routeFallback = <div style={{ minHeight: '100vh', background: 'var(--cb-bg)' }} />;
 
 function ProtectedDashboard() {
   const { loading, authenticated } = useSession();
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', background: '#1e1e1e', color: '#666', padding: 24 }}>
+      <div style={{ minHeight: '100vh', background: 'var(--cb-bg)', color: 'var(--cb-text-faint)', padding: 24 }}>
         Loading…
       </div>
     );
@@ -54,6 +55,9 @@ export default function App() {
             <Routes>
               <Route path="/" element={<EditorPage />} />
               <Route path="/clone/:id" element={<EditorPage cloneMode />} />
+              <Route path="/edit/:id" element={<EditorPage editMode />} />
+              <Route path="/diff/:idA" element={<DiffPage />} />
+              <Route path="/diff/:idA/:idB" element={<DiffPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/setup" element={<SetupPage />} />
 

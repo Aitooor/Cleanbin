@@ -31,7 +31,8 @@ export async function ensureSchema(adapter: SqlAdapter): Promise<void> {
       sliding_ttl INTEGER NOT NULL DEFAULT 1,
       raw_bytes INTEGER NOT NULL DEFAULT 0,
       stored_bytes INTEGER NOT NULL DEFAULT 0,
-      is_private INTEGER NOT NULL DEFAULT 0
+      is_private INTEGER NOT NULL DEFAULT 0,
+      tags TEXT NOT NULL DEFAULT '[]'
     )
   `);
 
@@ -42,21 +43,10 @@ export async function ensureSchema(adapter: SqlAdapter): Promise<void> {
   await createIndexSafe(adapter, 'idx_pastes_created_at', 'pastes', 'created_at');
   await createIndexSafe(adapter, 'idx_pastes_owner', 'pastes', 'owner');
 
-  await adapter.execute(`
-    CREATE TABLE IF NOT EXISTS users (
-      email VARCHAR(255) PRIMARY KEY,
-      password_hash TEXT NOT NULL,
-      role VARCHAR(16) NOT NULL,
-      permanent_delete_limit INTEGER NOT NULL DEFAULT 0,
-      created_at VARCHAR(64) NOT NULL,
-      status VARCHAR(16) NOT NULL,
-      totp_secret TEXT NULL,
-      totp_enabled_at VARCHAR(64) NULL,
-      last_totp_step BIGINT NULL,
-      invite_token_hash VARCHAR(128) NULL,
-      invite_expires_at VARCHAR(64) NULL
-    )
-  `);
+  await adapter.execute(`CREATE TABLE IF NOT EXISTS paste_revisions (id VARCHAR(64) PRIMARY KEY, paste_id VARCHAR(64) NOT NULL, version INTEGER NOT NULL, name TEXT NOT NULL, payload ${payloadType} NOT NULL, created_at BIGINT NOT NULL DEFAULT 0)`);
+  await createIndexSafe(adapter, 'idx_paste_revisions_paste_id', 'paste_revisions', 'paste_id, version');
+
+  await adapter.execute(`CREATE TABLE IF NOT EXISTS users (email VARCHAR(255) PRIMARY KEY, password_hash TEXT NOT NULL, role VARCHAR(16) NOT NULL, permanent_delete_limit INTEGER NOT NULL DEFAULT 0, created_at VARCHAR(64) NOT NULL, status VARCHAR(16) NOT NULL, totp_secret TEXT NULL, totp_enabled_at VARCHAR(64) NULL, last_totp_step BIGINT NULL, invite_token_hash VARCHAR(128) NULL, invite_expires_at VARCHAR(64) NULL)`);
 
   await adapter.execute(`
     CREATE TABLE IF NOT EXISTS sessions (

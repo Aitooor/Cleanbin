@@ -1,0 +1,119 @@
+/* Native theme CSS variables: dark mode matches the original Cleanbin palette exactly. */
+:root {
+  --cb-bg: #1e1e1e;
+  --cb-bg-alt: #1a1a1a;
+  --cb-surface: #222222;
+  --cb-surface-alpha: rgba(34, 34, 34, 0.94);
+  --cb-surface-hover: #282828;
+  --cb-border: #333;
+  --cb-border-soft: #2c2c2c;
+  --cb-border-strong: #444;
+  --cb-text: #e0e0e0;
+  --cb-text-strong: #ffffff;
+  --cb-text-muted: #b0b0b0;
+  --cb-text-dim: #888;
+  --cb-text-faint: #666;
+  --cb-text-footer: #aaa;
+  --cb-line-num: #555;
+  --cb-line-sel: rgba(255, 255, 255, 0.065);
+  --cb-line-sel-border: #888;
+  --cb-accent: #1e88e5;
+  --cb-accent-hover: #1565c0;
+  --cb-accent-soft: #92ebc3;
+  --cb-code-bg: #2a2a2a;
+  --cb-scroll-thumb: #383838;
+  --cb-warn: #ffb74d;
+  --cb-ok: #90ee90;
+  --cb-danger: #e07a7a;
+  --cb-link-fold: #90caf9;
+  --cb-diff-add-bg: rgba(46, 160, 67, 0.16);
+  --cb-diff-del-bg: rgba(248, 81, 73, 0.16);
+  --cb-diff-add-fg: #7ee787;
+  --cb-diff-del-fg: #ff7b72;
+  --cb-enc-bg: #1e3320;
+  --cb-enc-border: #355e38;
+  --cb-priv-bg: #2b2418;
+  --cb-priv-border: #5c4520;
+  --cb-perm-bg: #2d5016;
+  --cb-perm-border: #3d6b1f;
+  --cb-burn-bg: #2b1f14;
+  --cb-burn-border: #5c3c1e;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --cb-bg: #ffffff;
+  --cb-bg-alt: #f6f8fa;
+  --cb-surface: #f6f8fa;
+  --cb-surface-alpha: rgba(246, 248, 250, 0.96);
+  --cb-surface-hover: #eaeef2;
+  --cb-border: #d0d7de;
+  --cb-border-soft: #e1e4e8;
+  --cb-border-strong: #afb8c1;
+  --cb-text: #1f2328;
+  --cb-text-strong: #0d1117;
+  --cb-text-muted: #424a53;
+  --cb-text-dim: #57606a;
+  --cb-text-faint: #6e7781;
+  --cb-text-footer: #57606a;
+  --cb-line-num: #8c959f;
+  --cb-line-sel: rgba(9, 105, 218, 0.08);
+  --cb-line-sel-border: #0969da;
+  --cb-accent: #0969da;
+  --cb-accent-hover: #0550ae;
+  --cb-accent-soft: #1a7f37;
+  --cb-code-bg: #eaeef2;
+  --cb-scroll-thumb: #c8d1d9;
+  --cb-warn: #9a6700;
+  --cb-ok: #1a7f37;
+  --cb-danger: #cf222e;
+  --cb-link-fold: #0969da;
+  --cb-diff-add-bg: rgba(26, 127, 55, 0.14);
+  --cb-diff-del-bg: rgba(207, 34, 46, 0.13);
+  --cb-diff-add-fg: #116329;
+  --cb-diff-del-fg: #a40e26;
+  --cb-enc-bg: #dafbe1;
+  --cb-enc-border: #4ac26b;
+  --cb-priv-bg: #fff8c5;
+  --cb-priv-border: #d4a72c;
+  --cb-perm-bg: #dafbe1;
+  --cb-perm-border: #2da44e;
+  --cb-burn-bg: #fff1e5;
+  --cb-burn-border: #e16f24;
+}
+
+/* Native GitHub Light syntax highlighting overrides */
+html[data-theme='light'] .hljs { color: #1f2328; background: transparent; }
+html[data-theme='light'] .hljs-doctag,
+html[data-theme='light'] .hljs-keyword,
+html[data-theme='light'] .hljs-meta .hljs-keyword,
+html[data-theme='light'] .hljs-template-tag,
+html[data-theme='light'] .hljs-template-variable,
+html[data-theme='light'] .hljs-type,
+html[data-theme='light'] .hljs-variable.language_ { color: #cf222e; }
+html[data-theme='light'] .hljs-title,
+html[data-theme='light'] .hljs-title.class_,
+html[data-theme='light'] .hljs-title.function_ { color: #8250df; }
+html[data-theme='light'] .hljs-attr,
+html[data-theme='light'] .hljs-attribute,
+html[data-theme='light'] .hljs-literal,
+html[data-theme='light'] .hljs-meta,
+html[data-theme='light'] .hljs-number,
+html[data-theme='light'] .hljs-operator,
+html[data-theme='light'] .hljs-variable,
+html[data-theme='light'] .hljs-selector-attr,
+html[data-theme='light'] .hljs-selector-class,
+html[data-theme='light'] .hljs-selector-id { color: #0550ae; }
+html[data-theme='light'] .hljs-regexp,
+html[data-theme='light'] .hljs-string,
+html[data-theme='light'] .hljs-meta .hljs-string { color: #0a3069; }
+html[data-theme='light'] .hljs-built_in,
+html[data-theme='light'] .hljs-symbol { color: #953800; }
+html[data-theme='light'] .hljs-comment,
+html[data-theme='light'] .hljs-code,
+html[data-theme='light'] .hljs-formula { color: #6e7781; }
+html[data-theme='light'] .hljs-name,
+html[data-theme='light'] .hljs-quote,
+html[data-theme='light'] .hljs-selector-tag { color: #116329; }
+html[data-theme='light'] .hljs-addition { color: #116329; background-color: #dafbe1; }
+html[data-theme='light'] .hljs-deletion { color: #82071e; background-color: #ffebe9; }

@@ -11,7 +11,7 @@ type FiltersBarProps = {
   onClear: () => void;
 };
 
-const FIELD_LABELS: Record<PasteFilterField, string> = { any: 'any field', name: 'name', content: 'content', id: 'uuid', owner: 'owner' };
+const FIELD_LABELS: Record<PasteFilterField, string> = { any: 'any field', name: 'name', content: 'content', id: 'uuid', owner: 'owner', tags: 'tags' };
 const OP_LABELS: Record<PasteFilterOp, string> = { contains: 'contains', exact: 'equals', starts: 'starts with', regex: 'regex' };
 const emptyRule = (): PasteFilterRule => ({ field: 'any', op: 'contains', value: '', negate: false });
 
