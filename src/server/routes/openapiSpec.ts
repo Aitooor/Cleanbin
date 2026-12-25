@@ -2,7 +2,7 @@ export const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'Cleanbin API',
-    version: '2.7.1',
+    version: '2.8.0',
     description: 'REST API for creating, reading, managing, and sharing pastes on Cleanbin.',
     license: { name: 'MIT' },
   },

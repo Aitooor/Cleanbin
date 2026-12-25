@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNotification } from '../components/NotificationProvider';
 import { useFileDrop } from '../hooks/useFileDrop';
 import { useSession } from '../hooks/useSession';
 import { useTheme } from '../hooks/useTheme';
-import { renderSafeMarkdown } from '../utils/markdown';
 import { applyTabIndent } from './editor/editorIndent';
 import { EditorStatusFooter } from './editor/EditorStatusFooter';
 import { EditorToolbar } from './editor/EditorToolbar';
@@ -16,12 +15,18 @@ export default function EditorPage({ cloneMode = false, editMode = false }: { cl
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [markdownPreview, setMarkdownPreview] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState('');
   const ed = useEditorController({ cloneMode, editMode, isLoggedIn });
   const fileDrop = useFileDrop(
     useCallback((fn: string, text: string) => { ed.setContent(text); ed.setName((p) => (p.trim() ? p : fn)); addNotification(`Loaded ${fn}`); }, [ed.setContent, ed.setName, addNotification]),
     addNotification
   );
-  const previewHtml = useMemo(() => (markdownPreview && ed.content ? renderSafeMarkdown(ed.content) : ''), [markdownPreview, ed.content]);
+  useEffect(() => {
+    if (!markdownPreview || !ed.content) { setPreviewHtml(''); return; }
+    let active = true;
+    void import('../utils/markdown').then((m) => { if (active) setPreviewHtml(m.renderSafeMarkdown(ed.content)); });
+    return () => { active = false; };
+  }, [markdownPreview, ed.content]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void ed.handleSave(); } };

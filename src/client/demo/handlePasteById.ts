@@ -31,6 +31,9 @@ export async function handleDemoPasteById(url: URL, method: string, init?: Reque
   if (method === 'GET') {
     const canView = item.visibility !== 'private' || (demoState.currentUser && (demoState.currentUser.role === 'admin' || item.owner === demoState.currentUser.email || item.sharedWith.includes(demoState.currentUser.email)));
     if (!canView) return jsonResponse({ message: 'Paste not found' }, 404);
+    if (item.burnAfterRead && (url.searchParams.get('touch') !== '1' || url.searchParams.get('confirmBurn') === '0')) {
+      return jsonResponse({ content: '', name: '', permanent: false, visibility: item.visibility ?? 'public', burnAfterRead: true, requiresReveal: true, burned: false, expiresAt: item.expiresAt ?? null, owner: null, sharedWith: [], canEdit: false, canManageState: false, version: item.version, createdAt: item.createdAt, updatedAt: item.updatedAt });
+    }
     if (url.searchParams.get('touch') === '1') {
       if (item.burnAfterRead) { demoState.pastes.delete(id); return jsonResponse({ ...decoratePaste(item), burnAfterRead: true, burned: true, expiresAt: null, canEdit: false }); }
       if (!item.permanent) item.expiresAt = new Date(Date.now() + 30 * 86400_000).toISOString();

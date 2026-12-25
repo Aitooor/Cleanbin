@@ -31,13 +31,14 @@ export function isEncryptedPasteContent(content: string): boolean {
   return typeof content === 'string' && content.startsWith(E2EE_PREFIX);
 }
 
-export async function encryptPastePayload(plain: {
-  name: string;
-  content: string;
-}): Promise<{ payload: string; keyB64Url: string }> {
+export async function encryptPastePayload(plain: { name: string; content: string }, existingKeyB64Url?: string | null): Promise<{ payload: string; keyB64Url: string }> {
   const rawKey = new Uint8Array(32);
+  let reusedKey = false;
+  if (existingKeyB64Url) {
+    try { const c = base64UrlToBytes(existingKeyB64Url.trim()); if (c.byteLength === 32) { rawKey.set(c); reusedKey = true; } } catch { /* ignore */ }
+  }
+  if (!reusedKey) crypto.getRandomValues(rawKey);
   const iv = new Uint8Array(12);
-  crypto.getRandomValues(rawKey);
   crypto.getRandomValues(iv);
 
   const cryptoKey = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
@@ -46,7 +47,7 @@ export async function encryptPastePayload(plain: {
   );
   const encryptedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, encoded);
 
-  const keyB64Url = bytesToBase64Url(rawKey);
+  const keyB64Url = reusedKey && existingKeyB64Url ? existingKeyB64Url.trim() : bytesToBase64Url(rawKey);
   const ivB64Url = bytesToBase64Url(iv);
   const ctB64Url = bytesToBase64Url(new Uint8Array(encryptedBuf));
 

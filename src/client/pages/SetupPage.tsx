@@ -77,20 +77,20 @@ export default function SetupPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#1e1e1e', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace' }}>
-      <div onKeyDown={onKeyDown} style={{ width: '100%', maxWidth: 420, padding: 22, background: '#1e1e1e', border: '1px solid #333', borderRadius: 4 }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cb-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: 'Fira Mono, Menlo, Monaco, Consolas, monospace' }}>
+      <div onKeyDown={onKeyDown} style={{ width: '100%', maxWidth: 420, padding: 22, background: 'var(--cb-bg)', border: '1px solid var(--cb-border)', borderRadius: 4 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#e0e0e0' }}>cleanbin · setup</h1>
-          <Link to="/" style={{ fontSize: 11, color: '#666', textDecoration: 'none' }}>← editor</Link>
+          <h1 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--cb-text)' }}>cleanbin · setup</h1>
+          <Link to="/" style={{ fontSize: 11, color: 'var(--cb-text-faint)', textDecoration: 'none' }}>← editor</Link>
         </div>
-        {fatal && <p style={{ margin: '8px 0 0', fontSize: 12, color: '#e07a7a', lineHeight: 1.5 }}>{fatal}</p>}
+        {fatal && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--cb-danger)', lineHeight: 1.5 }}>{fatal}</p>}
         {!fatal && !secret && token && needsPw && (
           <SetupPasswordStep password={password} confirmPassword={confirmPassword} busy={busy} onPasswordChange={setPassword} onConfirmChange={setConfirmPassword} onSubmit={() => void handlePasswordSubmit()} />
         )}
         {!fatal && secret && (
           <SetupTotpStep secret={secret} preVerifiedPassword={preVerified} code={code} busy={busy} onCodeChange={setCode} onActivate={() => void handleActivate(false)} onSkip={() => void handleActivate(true)} onBack={() => navigate('/login')} />
         )}
-        {!fatal && !secret && (!token || !needsPw) && <p style={{ margin: '12px 0 0', fontSize: 12, color: '#888' }}>Preparing setup…</p>}
+        {!fatal && !secret && (!token || !needsPw) && <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--cb-text-dim)' }}>Preparing setup…</p>}
       </div>
     </div>
   );

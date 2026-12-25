@@ -38,6 +38,18 @@
   --cb-perm-border: #3d6b1f;
   --cb-burn-bg: #2b1f14;
   --cb-burn-border: #5c3c1e;
+  --cb-md-text: #dcdcdc;
+  --cb-md-heading: #f0f0f0;
+  --cb-md-link: #64b5f6;
+  --cb-md-code-bg: #272727;
+  --cb-md-code-fg: #e6e6e6;
+  --cb-md-pre-bg: #181818;
+  --cb-md-quote-border: #444;
+  --cb-md-quote-fg: #9e9e9e;
+  --cb-md-th-bg: #242424;
+  --cb-md-th-fg: #e8e8e8;
+  --cb-btn-danger-hover: #2b1a1a;
+  --cb-backdrop-bg: rgba(0, 0, 0, 0.65);
 }
 
 html[data-theme='light'] {
@@ -80,6 +92,18 @@ html[data-theme='light'] {
   --cb-perm-border: #2da44e;
   --cb-burn-bg: #fff1e5;
   --cb-burn-border: #e16f24;
+  --cb-md-text: #1f2328;
+  --cb-md-heading: #0d1117;
+  --cb-md-link: #0969da;
+  --cb-md-code-bg: #eff1f3;
+  --cb-md-code-fg: #1f2328;
+  --cb-md-pre-bg: #f6f8fa;
+  --cb-md-quote-border: #d0d7de;
+  --cb-md-quote-fg: #57606a;
+  --cb-md-th-bg: #f6f8fa;
+  --cb-md-th-fg: #1f2328;
+  --cb-btn-danger-hover: #ffebe9;
+  --cb-backdrop-bg: rgba(31, 35, 40, 0.45);
 }
 
 /* Native GitHub Light syntax highlighting overrides */

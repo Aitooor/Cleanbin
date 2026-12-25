@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and verify SQLite persistence
         run: |
           set -euo pipefail
@@ -31,7 +31,7 @@ jobs:
       - if: github.event_name == 'release'
         run: docker save cleanbin:local -o /tmp/image.tar
       - if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tested-image
           path: /tmp/image.tar
@@ -45,7 +45,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: tested-image
       - env:

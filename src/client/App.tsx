@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { NotificationProvider } from './components/NotificationProvider';
-import DashboardShell from './components/DashboardShell';
 import { SessionProvider, useSession } from './hooks/useSession';
 import EditorPage from './pages/EditorPage';
+
+const DashboardShell = lazy(() => import('./components/DashboardShell'));
 
 const PasteViewPage = lazy(() => import('./pages/PasteViewPage'));
 const DiffPage = lazy(() => import('./pages/DiffPage'));
@@ -36,11 +37,13 @@ function ProtectedDashboard() {
   }
 
   return (
-    <DashboardShell>
-      <Suspense fallback={<div className="cb-empty">Loading…</div>}>
-        <Outlet />
-      </Suspense>
-    </DashboardShell>
+    <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--cb-bg)' }} />}>
+      <DashboardShell>
+        <Suspense fallback={<div className="cb-empty">Loading…</div>}>
+          <Outlet />
+        </Suspense>
+      </DashboardShell>
+    </Suspense>
   );
 }
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.0 — 2026-12-25
+
+- Extended native light-theme CSS variables across `/dashboard`, `/login`, `/setup`, modals, notifications, and Markdown preview (`.cb-md`) while keeping dark mode pixel-for-pixel identical.
+- Reduced the initial `/` JS bundle by lazy-loading `DashboardShell` and dynamically importing the Markdown renderer only when Preview is opened.
+- Preserved E2EE mode and `#k=` link key (with a fresh random IV) when editing encrypted pastes in place, and blocked editing raw ciphertext without unlocking first.
+- Added 1-click browser reveal confirmation for `1 read` (`burn-after-read`) pastes (`confirmBurn=0`) to prevent accidental destruction by messaging app WebViews/prefetches; `curl /raw/:id` stays direct.
+- Upgraded GitHub Actions workflows to Node 24 native tags (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `download-artifact@v8`, `upload-pages-artifact@v5`, `deploy-pages@v5`) and enabled `isolate: false` in Vitest.
+
 ## 2.7.1 — 2026-12-25
 
 - Removed paste tags completely across UI, API, demo mode, CLI helpers, and SQLite/SQL schema (automatically drops legacy `tags` column on SQLite startup) to keep Cleanbin strictly minimalist.

@@ -3,12 +3,16 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { PasteTtlOption, PasteVisibility } from '../../../shared/types';
 import { useNotification } from '../../components/NotificationProvider';
 import { postBroadcast } from '../../utils/broadcast';
-import { encryptPastePayload } from '../../utils/e2ee';
-import { encryptPasteWithPassword } from '../../utils/e2eePassword';
+import { encryptPastePayload, isEncryptedPasteContent } from '../../utils/e2ee';
+import { encryptPasteWithPassword, isPasswordEncryptedContent } from '../../utils/e2eePassword';
 import { buildPasteTarget } from '../../utils/urlHash';
 import type { EncryptionMode } from './EditorToolbar';
 
-interface EditorRouterState { clonedContent?: string; clonedName?: string; editContent?: string; editName?: string; editVersion?: number; }
+interface EditorRouterState {
+  clonedContent?: string; clonedName?: string;
+  editContent?: string; editName?: string; editVersion?: number;
+  editEncryptionMode?: EncryptionMode; editKey?: string | null; editPassphrase?: string;
+}
 
 export function useEditorController({ cloneMode = false, editMode = false, isLoggedIn }: { cloneMode?: boolean; editMode?: boolean; isLoggedIn: boolean }) {
   const navigate = useNavigate();
@@ -22,6 +26,7 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
   const [visibility, setVisibility] = useState<PasteVisibility>('public');
   const [encryptionMode, setEncryptionMode] = useState<EncryptionMode>('none');
   const [encryptionPassword, setEncryptionPassword] = useState('');
+  const [existingLinkKey, setExistingLinkKey] = useState<string | null>(null);
   const [version, setVersion] = useState<number | undefined>(undefined);
   const [saving, setSaving] = useState(false);
 
@@ -33,13 +38,14 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
   useEffect(() => {
     const state = (location.state ?? null) as EditorRouterState | null;
     if (editMode) {
-      if (typeof state?.editContent === 'string') { setContent(state.editContent); setName(state.editName ?? ''); setVersion(state.editVersion); return; }
+      if (typeof state?.editContent === 'string') { setContent(state.editContent); setName(state.editName ?? ''); setVersion(state.editVersion); setEncryptionMode(state.editEncryptionMode ?? 'none'); setExistingLinkKey(state.editKey ?? null); if (state.editPassphrase) setEncryptionPassword(state.editPassphrase); return; }
       if (!routeId) return;
       let active = true;
       fetch(`/api/paste/${encodeURIComponent(routeId)}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
         if (!active) return;
-        setContent(typeof d.content === 'string' ? d.content : ''); setName(typeof d.name === 'string' ? d.name : '');
-        setVersion(typeof d.version === 'number' ? d.version : undefined);
+        const fc = typeof d.content === 'string' ? d.content : '';
+        if (isEncryptedPasteContent(fc) || isPasswordEncryptedContent(fc)) { addNotification('Unlock the encrypted paste first to edit it.'); navigate(`/${encodeURIComponent(routeId)}`, { replace: true }); return; }
+        setContent(fc); setName(typeof d.name === 'string' ? d.name : ''); setVersion(typeof d.version === 'number' ? d.version : undefined);
       }).catch(() => { if (active) addNotification('Failed to load paste for editing.'); });
       return () => { active = false; };
     }
@@ -51,7 +57,7 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
       if (!active) return; setContent(typeof d.content === 'string' ? d.content : ''); if (typeof d.name === 'string' && d.name.trim()) setName(`${d.name.trim()} (copy)`);
     }).catch(() => { if (active) addNotification('Failed to load paste for cloning.'); });
     return () => { active = false; };
-  }, [cloneMode, editMode, routeId, location.state, addNotification]);
+  }, [cloneMode, editMode, routeId, location.state, addNotification, navigate]);
 
   const handleSave = useCallback(async () => {
     if (saving) return;
@@ -62,7 +68,7 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
     try {
       let payloadContent = content; let payloadName = name; let keyB64Url: string | null = null;
       if (encryptionMode === 'link') {
-        const enc = await encryptPastePayload({ name: name.trim(), content });
+        const enc = await encryptPastePayload({ name: name.trim(), content }, editMode ? existingLinkKey : null);
         payloadContent = enc.payload; payloadName = isPermanent ? 'Encrypted paste' : ''; keyB64Url = enc.keyB64Url;
       } else if (encryptionMode === 'password') {
         payloadContent = await encryptPasteWithPassword({ name: name.trim(), content }, encryptionPassword);
@@ -79,17 +85,13 @@ export function useEditorController({ cloneMode = false, editMode = false, isLog
       if (!res.ok) { addNotification(data.message || 'Failed to save paste.'); return; }
       const target = buildPasteTarget(data.id, { key: keyB64Url });
       postBroadcast({ type: 'paste_created', paste: { id: data.id, name: payloadName, permanent: isPermanent, createdAt: new Date().toISOString() } });
-      if (isBurn) {
-        navigator.clipboard?.writeText(target.fullShareUrl).then(() => addNotification('One-time link copied! Self-destructs on first open.'), () => {});
-        navigate(target.routePath, { state: { unburnedPreview: { content, name: name.trim(), encrypted: encryptionMode !== 'none' } } });
-        return;
-      }
+      if (isBurn) { navigator.clipboard?.writeText(target.fullShareUrl).then(() => addNotification('One-time link copied! Self-destructs on first open.'), () => {}); navigate(target.routePath, { state: { unburnedPreview: { content, name: name.trim(), encrypted: encryptionMode !== 'none' } } }); return; }
       if (encryptionMode === 'link') navigator.clipboard?.writeText(target.fullShareUrl).then(() => addNotification('Encrypted URL copied (key stays in # fragment).'), () => {});
       if (encryptionMode === 'password') addNotification('Password-encrypted paste saved. Share the passphrase separately.');
       navigate(target.routePath);
     } catch { addNotification('Failed to encrypt or save paste.'); }
     finally { setSaving(false); }
-  }, [saving, editMode, routeId, version, isPermanent, isPrivate, isBurn, isLoggedIn, customSlug, encryptionMode, encryptionPassword, name, content, ttl, addNotification, navigate]);
+  }, [saving, editMode, routeId, version, isPermanent, isPrivate, isBurn, isLoggedIn, customSlug, encryptionMode, encryptionPassword, existingLinkKey, name, content, ttl, addNotification, navigate]);
 
   return { content, setContent, name, setName, customSlug, setCustomSlug, ttl, setTtl, visibility, setVisibility, encryptionMode, setEncryptionMode, encryptionPassword, setEncryptionPassword, saving, isPermanent, isPrivate, isBurn, handleSave, navigate };
 }

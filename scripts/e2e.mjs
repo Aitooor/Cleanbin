@@ -98,6 +98,22 @@ async function run() {
     assert.equal(themeCheck.theme, 'light', 'Theme toggle should switch to light');
     assert.equal(themeCheck.filter, 'none', 'Light theme must not use CSS filter inversion');
 
+    // One-time burn-after-read paste requires 1-click reveal before burning
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await page.fill('.editor-textarea', 'burn e2e payload');
+    await page.selectOption('select[aria-label="Paste expiration"]', 'burn');
+    await page.click('button[title="Save (Ctrl+S)"]');
+    await page.waitForSelector('text=1 read · ready (unopened)');
+    const burnUrl = page.url();
+
+    await page.goto(burnUrl, { waitUntil: 'networkidle' });
+    await page.waitForSelector('button:has-text("reveal one-time paste")');
+    await page.click('button:has-text("reveal one-time paste")');
+    await page.waitForSelector('text=burn e2e payload');
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('text=Paste not found or already burned.');
+
     console.log('E2E checks passed!');
   } finally {
     await browser.close();

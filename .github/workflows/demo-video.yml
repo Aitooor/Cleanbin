@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci && VITE_DEMO_MODE=1 VITE_BASE_PATH=/ npm run build:demo
@@ -30,7 +30,7 @@ jobs:
           sudo apt-get install -y ffmpeg
           ffmpeg -loglevel error -i captures/*.webm -vf "tpad=stop_mode=clone:stop_duration=20,fps=25" -t 20 -c:v libx264 -pix_fmt yuv420p -movflags +faststart Cleanbin.mp4
           ffprobe -v error -show_entries format=duration Cleanbin.mp4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Cleanbin-demo
           path: Cleanbin.mp4

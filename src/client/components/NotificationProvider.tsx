@@ -49,9 +49,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       {children}
       <div style={{ position: 'fixed', top: 20, right: 20, display: 'flex', flexDirection: 'column', gap: 10, zIndex: 1000 }}>
         {items.map((n) => (
-          <div key={n.id} onMouseEnter={() => onEnter(n.id)} onMouseLeave={() => onLeave(n.id)} style={{ position: 'relative', backgroundColor: '#1e1e1e', color: '#e0e0e0', padding: '10px 15px', borderRadius: 4, boxShadow: '0 4px 6px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+          <div key={n.id} onMouseEnter={() => onEnter(n.id)} onMouseLeave={() => onLeave(n.id)} style={{ position: 'relative', backgroundColor: 'var(--cb-bg)', color: 'var(--cb-text)', border: '1px solid var(--cb-border)', padding: '10px 15px', borderRadius: 4, boxShadow: '0 4px 6px rgba(0,0,0,0.35)', overflow: 'hidden' }}>
             {n.message}
-            <div style={{ position: 'absolute', bottom: 0, left: 0, height: 4, width: `${(n.remainingTime / DURATION) * 100}%`, backgroundColor: '#1e88e5', transition: 'width 0.1s linear' }} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, height: 4, width: `${(n.remainingTime / DURATION) * 100}%`, backgroundColor: 'var(--cb-accent)', transition: 'width 0.1s linear' }} />
           </div>
         ))}
       </div>

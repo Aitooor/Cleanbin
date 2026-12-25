@@ -66,12 +66,12 @@ pasteRoutes.get('/api/paste', async (c) => {
 });
 
 pasteRoutes.get('/raw/:id', handleGetRaw);
-
 pasteRoutes.get('/api/paste/:id', async (c) => {
   const id = c.req.param('id');
   if (!isValidPasteId(id)) return c.json({ message: 'Invalid ID' }, 400);
   const [meta, session] = await Promise.all([getPasteMetadata(id), getOptionalActiveSession(c)]);
   if (!meta || !canView(meta, session)) return c.json({ error: 'Paste not found', message: 'Paste not found' }, 404);
+  if (meta.burnAfterRead && (c.req.query('touch') !== '1' || c.req.query('confirmBurn') === '0')) return c.json({ content: '', name: '', permanent: false, visibility: meta.visibility, burnAfterRead: true, requiresReveal: true, burned: false, expiresAt: meta.expiresAt, owner: null, sharedWith: [], canEdit: false, canManageState: false, version: meta.version, createdAt: meta.createdAt, updatedAt: meta.updatedAt });
   const paste = await getPaste(id, { touch: c.req.query('touch') === '1' });
   if (!paste) return c.json({ error: 'Paste not found', message: 'Paste not found' }, 404);
   if (paste.burned) removePasteFromCache(id);
